@@ -11,6 +11,6 @@ description = "A terminal client for Jujutsu: the log with its graph, the change
 source = "src"
 
 import {
-  "moonbitlang/async@0.22.5",
+  "moonbitlang/async@0.22.11",
   "moonbitstack/moonetui@0.4.0",
 }

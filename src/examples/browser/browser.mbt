@@ -3,6 +3,7 @@
 
 ///|
 /// The whole gallery on the canvas whose id is `canvas`.
+#export_name("start")
 pub fn start(canvas : String) -> Unit {
   let gallery = @showcase.Gallery::new()
   let ui = @app.App::new(
@@ -17,6 +18,7 @@ pub fn start(canvas : String) -> Unit {
 ///|
 /// One demo, by name, on the canvas whose id is `canvas`. What its widgets
 /// report goes to the page's `moonetuiReport(canvas, text)`, if it has one.
+#export_name("mount")
 pub fn mount(canvas : String, name : String) -> Unit {
   guard @showcase.find(name) is Some(demo) else { return }
   let tty = @web.WebTty::new(
