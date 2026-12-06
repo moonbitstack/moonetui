@@ -660,22 +660,22 @@ impl @widget.Widget for Table with fn handle(self, ctx, msg) {
           ctx.repaint()
           true
         }
-        Left => {
+        Left | Char(104) => {
           self.aim(-1)
           ctx.repaint()
           true
         }
-        Right => {
+        Right | Char(108) => {
           self.aim(1)
           ctx.repaint()
           true
         }
-        Up => {
+        Up | Char(107) => {
           self.lift(-1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(106) => {
           self.lift(1)
           ctx.repaint()
           true

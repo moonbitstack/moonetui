@@ -9,7 +9,7 @@
 const CHART_W : Int32 = 38
 
 ///|
-let frame_style : @style.Style = @style.Style::new(fg=@theme.muted)
+let frame_style : @style.Style = @theme.faint_style
 
 ///|
 let head_style : @style.Style = @style.Style::new(fg=@theme.accent, bold=true)
@@ -315,12 +315,13 @@ impl @widget.Widget for Ship with fn render_line(self, row, size) {
     )
   }
   if row == 1 {
-    return @strip.Strip::of(rule(width), frame_style)
+    return @theme.rule(width~)
   }
   if row == height - 1 {
     return @theme.keys(
       [
         ("↑↓", "course"),
+        ("←→", "good"),
         ("j", "jump"),
         ("b", "buy"),
         ("s", "sell"),
@@ -335,10 +336,7 @@ impl @widget.Widget for Ship with fn render_line(self, row, size) {
   if row < 2 || row >= 2 + panel_h {
     let feed = 2 + panel_h + 1
     if row == feed {
-      return @strip.Strip::join([
-        @strip.Strip::of(" LOGBOOK", head_style),
-        @strip.Strip::of("  " + self.note, dim),
-      ]).pad_to(width, @style.Style::new())
+      return @theme.head("logbook", count=self.note, width~, active=true)
     }
     if row > feed && row < height - 1 {
       let at = row - feed - 1
@@ -457,7 +455,7 @@ impl @widget.Widget for Ship with fn handle(self, ctx, msg) {
           ctx.repaint()
           true
         }
-        Char(106) => {
+        Char(106) | Enter => {
           self.jump()
           ctx.repaint()
           true
@@ -479,6 +477,25 @@ impl @widget.Widget for Ship with fn handle(self, ctx, msg) {
         }
         Char(120) => {
           self.patch()
+          ctx.repaint()
+          true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.walk(-1)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.walk(1)
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 && m.x > CHART_W && m.y >= 4 && m.y <= 7 => {
+          self.good = m.y - 4
           ctx.repaint()
           true
         }

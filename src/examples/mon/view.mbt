@@ -9,7 +9,7 @@
 const MAP_W : Int32 = 44
 
 ///|
-let frame_style : @style.Style = @style.Style::new(fg=@theme.muted)
+let frame_style : @style.Style = @theme.faint_style
 
 ///|
 let head_style : @style.Style = @style.Style::new(fg=@theme.accent, bold=true)
@@ -211,13 +211,28 @@ impl @widget.Widget for Field with fn render_line(self, row, size) {
     )
   }
   if row == 1 {
-    return @strip.Strip::of(rule(width), frame_style)
+    return @theme.rule(width~)
   }
   if row == height - 1 {
-    return @theme.keys(
-      [("↑↓", "walk"), ("enter", "fight"), ("b", "bag"), ("q", "quit")],
-      width~,
-    )
+    let pairs : Array[(String, String)] = match self.mode {
+      Walk =>
+        [
+          ("↑↓←→", "walk"),
+          ("h/b", "heal"),
+          ("1-3", "lead"),
+          ("q", "quit"),
+        ]
+      Fight =>
+        [
+          ("space", "strike"),
+          ("f", "flee"),
+          ("h/b", "heal"),
+          ("1-3", "lead"),
+          ("q", "quit"),
+        ]
+      Won => [("enter", "continue"), ("q", "quit")]
+    }
+    return @theme.keys(pairs, width~)
   }
   let panel_h = 10
   let right_w = width - MAP_W - 1
@@ -348,7 +363,7 @@ fn Field::battle_row(self : Field, at : Int32, width : Int32) -> @strip.Strip {
   let title = if self.mode == Won {
     "CAUGHT"
   } else {
-    "A WILD " + self.enemy + " APPEARED"
+    "A WILD " + self.enemy.to_upper() + " APPEARED"
   }
   if at == 0 {
     let tail = if self.mode == Won {
@@ -420,22 +435,22 @@ impl @widget.Widget for Field with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(119) => {
           self.walk(0, -1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(115) => {
           self.walk(0, 1)
           ctx.repaint()
           true
         }
-        Left => {
+        Left | Char(97) => {
           self.walk(-1, 0)
           ctx.repaint()
           true
         }
-        Right => {
+        Right | Char(100) => {
           self.walk(1, 0)
           ctx.repaint()
           true
@@ -456,7 +471,7 @@ impl @widget.Widget for Field with fn handle(self, ctx, msg) {
           ctx.repaint()
           true
         }
-        Char(104) => {
+        Char(104) | Char(98) => {
           self.heal()
           ctx.repaint()
           true

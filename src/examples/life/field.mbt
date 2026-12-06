@@ -180,11 +180,15 @@ fn centred(text : String, width : Int32, style : @style.Style) -> @strip.Strip {
   let pad = (width - @strip.str_cells(text)) / 2
   if pad <= 0 {
     return @strip.Strip::of(text, style)
+      .crop(0, width)
+      .pad_to(width, blank_style)
   }
   @strip.Strip::join([
     @strip.Strip::blank(pad, blank_style),
     @strip.Strip::of(text, style),
   ])
+  .crop(0, width)
+  .pad_to(width, blank_style)
 }
 
 ///|
@@ -225,29 +229,40 @@ impl @widget.Widget for Field with fn render_line(self, row, size) {
       @strip.Strip::of("   " + state, hud_style),
     ])
   }
-  let y = row - 1
-  if y < 0 || y >= self.rows {
+  let at = row - 1
+  if at < 0 || at > self.rows + 1 {
     return @strip.Strip::blank(size.width, blank_style)
   }
-  let offset = if size.width > self.cols {
-    (size.width - self.cols) / 2
+  let offset = if size.width > self.cols + 2 {
+    (size.width - self.cols - 2) / 2
   } else {
     0
   }
-  match self.scene_line(y) {
-    Some((text, style)) =>
-      @strip.Strip::join([
-        @strip.Strip::blank(offset, blank_style),
-        centred(text, self.cols, style),
-      ])
+  let frame = @theme.faint_style
+  if at == 0 {
+    return @strip.Strip::join([
+      @strip.Strip::blank(offset, blank_style),
+      @strip.Strip::of("╭" + "─".repeat(self.cols) + "╮", frame),
+    ]).pad_to(size.width, blank_style)
+  }
+  if at == self.rows + 1 {
+    return @strip.Strip::join([
+      @strip.Strip::blank(offset, blank_style),
+      @strip.Strip::of("╰" + "─".repeat(self.cols) + "╯", frame),
+    ]).pad_to(size.width, blank_style)
+  }
+  let y = at - 1
+  let body = match self.scene_line(y) {
+    Some((text, style)) => centred(text, self.cols, style)
     None => {
       let parts : Array[@strip.Strip] = []
-      if offset > 0 {
-        parts.push(@strip.Strip::blank(offset, blank_style))
-      }
       for x in 0..<self.cols {
         if !self.started {
-          parts.push(@strip.Strip::blank(1, blank_style))
+          if self.cells[y * self.cols + x] {
+            parts.push(@strip.Strip::of("▪", @theme.faint_style))
+          } else {
+            parts.push(@strip.Strip::blank(1, blank_style))
+          }
         } else if self.cells[y * self.cols + x] {
           parts.push(@strip.Strip::of("█", alive_style))
         } else {
@@ -258,11 +273,17 @@ impl @widget.Widget for Field with fn render_line(self, row, size) {
       @strip.Strip::join(parts)
     }
   }
+  @strip.Strip::join([
+    @strip.Strip::blank(offset, blank_style),
+    @strip.Strip::of("│", frame),
+    body,
+    @strip.Strip::of("│", frame),
+  ]).pad_to(size.width, blank_style)
 }
 
 ///|
 impl @widget.Widget for Field with fn hint(self, _size) {
-  @geom.Size::new(self.cols, self.rows + 1)
+  @geom.Size::new(self.cols + 2, self.rows + 3)
 }
 
 ///|
@@ -299,6 +320,43 @@ impl @widget.Widget for Field with fn handle(self, ctx, msg) {
           self.running = was && self.running
           ctx.repaint()
           true
+        }
+        Char(99) => {
+          self.started = true
+          self.running = false
+          for i in 0..<self.cells.length() {
+            self.cells[i] = false
+          }
+          self.gen = 0
+          self.peak = 0
+          ctx.repaint()
+          true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        Down if m.button == 0 => {
+          let offset = if ctx.size.width > self.cols + 2 {
+            (ctx.size.width - self.cols - 2) / 2
+          } else {
+            0
+          }
+          let x = m.x - offset - 1
+          let y = m.y - 2
+          if x >= 0 && x < self.cols && y >= 0 && y < self.rows {
+            self.started = true
+            let idx = y * self.cols + x
+            self.cells[idx] = !self.cells[idx]
+            let now = self.alive()
+            if now > self.peak {
+              self.peak = now
+            }
+            ctx.repaint()
+            true
+          } else {
+            false
+          }
         }
         _ => false
       }

@@ -12,13 +12,24 @@ pub fn sheet() -> @design.Stylesheet {
 fn pane(list : @widget.ListView) -> @app.Node {
   let kids : Array[@app.Node] = [
     @app.leaf(10, list, box=@layout.Box::new(extent=Cells(6))),
+    @app.leaf(
+      35,
+      @theme.line(width => @theme.rule(width~)),
+      box=@layout.Box::new(extent=Cells(1)),
+    ),
   ]
   for i in 0..<24 {
     kids.push(
-      @app.leaf(11 + i, @widget.Static::new("log line " + (i + 1).to_string())),
+      @app.leaf(
+        11 + i,
+        @widget.Static::new(
+          "log line " + (i + 1).to_string(),
+          style=@theme.quiet,
+        ),
+      ),
     )
   }
-  @app.column(7, kids, gap=1)
+  @app.column(7, kids, gap=0)
 }
 
 ///|
@@ -57,11 +68,21 @@ pub fn Demo::new() -> Demo {
       width~,
     )
   })
-  let list = @widget.ListView::new([
-    "alpha", "beta", "gamma", "delta", "epsilon", "中文也对齐",
-  ])
-  let field = @widget.Input::new(placeholder="type here", caret=Bar(blink=true))
-  let bar = @widget.Progress::new(total=100)
+  let list = @widget.ListView::new(
+    ["alpha", "beta", "gamma", "delta", "epsilon", "中文也对齐"],
+    highlight=@theme.cursor,
+    blurred_highlight=@style.Style::new(fg=@theme.ink, bg=@theme.surface),
+  )
+  let field = @widget.Input::new(
+    placeholder="type here",
+    style=@theme.body,
+    caret=Bar(blink=true),
+  )
+  let bar = @widget.Progress::new(
+    total=100,
+    style=@theme.faint_style,
+    bar_style=@style.Style::new(fg=@theme.accent),
+  )
   let foot = @theme.line(width => {
     @theme.keys(
       [

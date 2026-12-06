@@ -168,13 +168,13 @@ fn Player::spectrum_row(self : Player, width : Int32) -> Array[@strip.Strip] {
       step = 7
     }
     let style = if step <= 1 {
-      @style.Style::new(fg=@theme.muted)
+      @theme.faint_style
     } else if step <= 3 {
       @style.Style::new(fg=@theme.accent)
     } else if step <= 5 {
-      @style.Style::new(fg=@theme.accent_alt)
+      @style.Style::new(fg=@theme.cool)
     } else {
-      @style.Style::new(fg=@theme.warn, bold=true)
+      @style.Style::new(fg=@theme.accent_alt, bold=true)
     }
     parts.push(@strip.Strip::of(bars[step], style))
   }
@@ -191,7 +191,7 @@ let ink : @style.Style = @style.Style::new(fg=@theme.ink)
 let loud : @style.Style = @style.Style::new(fg=@theme.accent, bold=true)
 
 ///|
-let frame_style : @style.Style = @style.Style::new(fg=@theme.muted)
+let frame_style : @style.Style = @theme.faint_style
 
 ///|
 fn rule(count : Int32) -> String {
@@ -288,30 +288,27 @@ impl @widget.Widget for Player with fn render_line(self, row, size) {
   let height = size.height
   let inner = width - 2
   if row == 0 {
-    let left = @strip.Strip::of(
-      " ♪ TUNES",
-      @style.Style::new(fg=@theme.accent_alt, bold=true),
+    return @theme.band(
+      "moonetui",
+      subject="tunes",
+      note="junip · fields · 2010 · " + Player::clock(self.total()),
+      width~,
     )
-    let right_text = @strip.Strip::of(
-      "junip · fields · 2010  ·  " +
-      Player::clock(self.total()) +
-      " of music ",
-      dim,
-    )
-    let fill = width - left.cell_length() - right_text.cell_length()
-    return @strip.Strip::join([
-      left,
-      @strip.Strip::blank(if fill > 0 { fill } else { 0 }, @style.Style::new()),
-      right_text,
-    ]).pad_to(width, @style.Style::new())
   }
   if row == 1 {
-    return @strip.Strip::of(rule(width), frame_style)
+    return @theme.rule(width~)
   }
   if row == height - 1 {
-    return @strip.Strip::of(
-      " ↑↓ track · space play · ←→ seek · +− volume · esc quit ", dim,
-    ).pad_to(width, @style.Style::new())
+    return @theme.keys(
+      [
+        ("↑↓", "track"),
+        ("space", "play"),
+        ("←→", "seek"),
+        ("+-", "vol"),
+        ("q", "quit"),
+      ],
+      width~,
+    )
   }
   let panel_h = 8
   if row >= 2 && row < 2 + panel_h {
@@ -401,47 +398,28 @@ impl @widget.Widget for Player with fn render_line(self, row, size) {
   if index >= 0 && index < self.tracks.length() {
     let track = self.tracks[index]
     let here = index == self.pick
+    let row_bg = if here { @theme.cursor } else { @style.Style::new() }
+    let text_style = if here { @theme.cursor } else { dim }
     let line = @strip.Strip::join([
       @strip.Strip::of(
         if here {
-          " ▎"
+          "▌ "
         } else {
           "  "
         },
         if here {
-          loud
+          @theme.marker
         } else {
           dim
         },
       ),
-      @strip.Strip::of(
-        right((index + 1).to_string(), 2) + "  ",
-        if here {
-          ink
-        } else {
-          dim
-        },
-      ),
-      @strip.Strip::of(
-        cut(track.title, inner - 14),
-        if here {
-          ink
-        } else {
-          dim
-        },
-      ),
-    ]).pad_to(inner - 8, @style.Style::new())
+      @strip.Strip::of(right((index + 1).to_string(), 2) + "  ", text_style),
+      @strip.Strip::of(cut(track.title, inner - 14), text_style),
+    ]).pad_to(inner - 8, row_bg)
     return @strip.Strip::join([
       line,
-      @strip.Strip::of(
-        "  " + Player::clock(track.length) + " ",
-        if here {
-          ink
-        } else {
-          dim
-        },
-      ),
-    ]).pad_to(width, @style.Style::new())
+      @strip.Strip::of("  " + Player::clock(track.length) + " ", text_style),
+    ]).pad_to(width, row_bg)
   }
   @strip.Strip::blank(width, @style.Style::new())
 }
@@ -461,13 +439,25 @@ impl @widget.Widget for Player with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(107) => {
           self.step(-1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(106) => {
           self.step(1)
+          ctx.repaint()
+          true
+        }
+        Home => {
+          self.pick = 0
+          self.at = 0
+          ctx.repaint()
+          true
+        }
+        End => {
+          self.pick = self.tracks.length() - 1
+          self.at = 0
           ctx.repaint()
           true
         }
@@ -481,12 +471,12 @@ impl @widget.Widget for Player with fn handle(self, ctx, msg) {
           ctx.repaint()
           true
         }
-        Char(32) => {
+        Char(32) | Enter => {
           self.toggle()
           ctx.repaint()
           true
         }
-        Char(43) => {
+        Char(43) | Char(61) => {
           self.loudness(5)
           ctx.repaint()
           true
@@ -495,6 +485,41 @@ impl @widget.Widget for Player with fn handle(self, ctx, msg) {
           self.loudness(-5)
           ctx.repaint()
           true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.step(-1)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.step(1)
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 => {
+          let list_top = 10
+          if m.y >= list_top && m.y < list_top + self.tracks.length() {
+            self.pick = m.y - list_top
+            self.at = 0
+            ctx.repaint()
+            true
+          } else if m.y == 7 {
+            let bar_x = 9
+            let bar_w = ctx.size.width - 22
+            if bar_w > 0 && m.x >= bar_x && m.x < bar_x + bar_w {
+              self.at = (m.x - bar_x) * self.tracks[self.pick].length / bar_w
+              ctx.repaint()
+              true
+            } else {
+              false
+            }
+          } else {
+            false
+          }
         }
         _ => false
       }

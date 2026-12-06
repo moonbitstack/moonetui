@@ -136,12 +136,30 @@ let picked_style : @style.Style = @style.Style::new(
 )
 
 ///|
-let grid_style : @style.Style = @style.Style::new(fg=@theme.muted)
+let box_style : @style.Style = @style.Style::new(fg=@theme.muted)
+
+///|
+let cell_style : @style.Style = @theme.edge
+
+///|
+let peer_style : @style.Style = @style.Style::new(
+  fg=@theme.ink,
+  bg=@theme.surface,
+)
+
+///|
+let peer_typed_style : @style.Style = @style.Style::new(
+  fg=@theme.accent,
+  bg=@theme.surface,
+)
 
 ///|
 fn Board::drawn(self : Board, x : Int32, y : Int32) -> @strip.Strip {
   let value = self.cells[y * SIDE + x]
   let here = x == self.cx && y == self.cy
+  let peer = x == self.cx ||
+    y == self.cy ||
+    (x / 3 == self.cx / 3 && y / 3 == self.cy / 3)
   let text = if value == 0 { "   " } else { " " + value.to_string() + " " }
   if self.clash(x, y) {
     return @strip.Strip::of(text, bad_style)
@@ -149,14 +167,18 @@ fn Board::drawn(self : Board, x : Int32, y : Int32) -> @strip.Strip {
   if here {
     return @strip.Strip::of(text, picked_style)
   }
-  @strip.Strip::of(
-    text,
-    if self.fixed[y * SIDE + x] {
-      given_style
+  let style = if self.fixed[y * SIDE + x] {
+    if peer {
+      peer_style
     } else {
-      typed_style
-    },
-  )
+      given_style
+    }
+  } else if peer {
+    peer_typed_style
+  } else {
+    typed_style
+  }
+  @strip.Strip::of(text, style)
 }
 
 ///|
@@ -191,11 +213,22 @@ fn Board::row_text(self : Board, y : Int32) -> @strip.Strip {
   let parts : Array[@strip.Strip] = []
   for x in 0..<SIDE {
     parts.push(
-      @strip.Strip::of(if x % 3 == 0 { "┃" } else { "│" }, grid_style),
+      @strip.Strip::of(
+        if x % 3 == 0 {
+          "┃"
+        } else {
+          "│"
+        },
+        if x % 3 == 0 {
+          box_style
+        } else {
+          cell_style
+        },
+      ),
     )
     parts.push(self.drawn(x, y))
   }
-  parts.push(@strip.Strip::of("┃", grid_style))
+  parts.push(@strip.Strip::of("┃", box_style))
   @strip.Strip::join(parts)
 }
 
@@ -203,9 +236,9 @@ fn Board::row_text(self : Board, y : Int32) -> @strip.Strip {
 /// What row `at` of the grid holds, counted from its top border.
 fn Board::grid_line(self : Board, at : Int32) -> @strip.Strip {
   match at {
-    0 => @strip.Strip::of(rule("┏", "┯", "┳", "┓"), grid_style)
-    4 | 8 => @strip.Strip::of(rule("┣", "┿", "╋", "┫"), grid_style)
-    12 => @strip.Strip::of(rule("┗", "┷", "┻", "┛"), grid_style)
+    0 => @strip.Strip::of(rule("┏", "┯", "┳", "┓"), box_style)
+    4 | 8 => @strip.Strip::of(rule("┣", "┿", "╋", "┫"), box_style)
+    12 => @strip.Strip::of(rule("┗", "┷", "┻", "┛"), box_style)
     _ => self.row_text(at - 1 - at / 4)
   }
 }
@@ -240,23 +273,28 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(119) | Char(107) => {
           self.steer(0, -1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(115) | Char(106) => {
           self.steer(0, 1)
           ctx.repaint()
           true
         }
-        Left => {
+        Left | Char(97) | Char(104) => {
           self.steer(-1, 0)
           ctx.repaint()
           true
         }
-        Right => {
+        Right | Char(100) | Char(108) => {
           self.steer(1, 0)
+          ctx.repaint()
+          true
+        }
+        Backspace | Delete => {
+          self.write(0)
           ctx.repaint()
           true
         }
@@ -280,6 +318,37 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
           } else {
             false
           }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        Down if m.button == 0 => {
+          let top = if ctx.size.height > GRID {
+            (ctx.size.height - GRID) / 2
+          } else {
+            0
+          }
+          let left = if ctx.size.width > SPAN {
+            (ctx.size.width - SPAN) / 2
+          } else {
+            0
+          }
+          let at_y = m.y - top
+          let at_x = m.x - left
+          if at_y > 0 &&
+            at_y < GRID - 1 &&
+            at_y % 4 != 0 &&
+            at_x > 0 &&
+            at_x < SPAN - 1 &&
+            at_x % 4 != 0 {
+            self.cx = at_x / 4
+            self.cy = at_y - 1 - at_y / 4
+            ctx.repaint()
+            true
+          } else {
+            false
+          }
+        }
         _ => false
       }
     _ => false

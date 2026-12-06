@@ -31,7 +31,7 @@
       <path class="prompt" d="M15 30L25 38.5L15 47"/>
       <path class="cursor" d="M31.5 46.5H46"/>
     </svg>
-    <span><b>moonetui</b><small>v<span data-fill="version">0.4.4</span> · MoonBit</small></span>
+    <span><b>moonetui</b><small>v<span data-fill="version">0.4.5</span> · MoonBit</small></span>
   </a>
   <nav>
     <a href="#/" class="active"><span class="k">⌂</span>Home</a>
@@ -56,7 +56,7 @@
 <!-- ============================= HOME ============================= -->
 <section class="page" id="page-home">
   <div class="hero">
-    <div class="eyebrow"><span class="dot"></span><span data-fill="version">0.4.4</span> · four backends · <span data-count="widgets">55</span> widgets</div>
+    <div class="eyebrow"><span class="dot"></span><span data-fill="version">0.4.5</span> · four backends · <span data-count="widgets">55</span> widgets</div>
     <h1>Interfaces for the terminal,<br><span class="grad">down to the serial line.</span></h1>
     <p class="tag">moonetui is a terminal UI toolkit for <a href="https://www.moonbitlang.com/">MoonBit</a> — a synchronous, portable core with a cell buffer, a differential ANSI renderer, a CSS-like design system, and widgets that run the same on wasm, on Node, in the browser — and on a plain UART.</p>
     <div class="cta">
@@ -76,7 +76,7 @@
 
   <div class="stats">
     <div class="stat"><div class="n">4</div><div class="l">backends · wasm, wasm-gc, js, native</div></div>
-    <div class="stat"><div class="n" data-count="tests">732</div><div class="l">tests per backend, all passing</div></div>
+    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">tests per backend, all passing</div></div>
     <div class="stat"><div class="n" data-count="widgets">55</div><div class="l">widgets, from toggles to trees</div></div>
     <div class="stat"><div class="n">0</div><div class="l">dependencies · a single pure core</div></div>
   </div>
@@ -2139,10 +2139,10 @@ priv <span class="kw">struct</span> Swatches {}
   <p class="lead">The same suite on four backends — a regression in one world fails loudly everywhere.</p>
 
   <div class="stats">
-    <div class="stat"><div class="n" data-count="tests">732</div><div class="l">wasm</div></div>
-    <div class="stat"><div class="n" data-count="tests">732</div><div class="l">wasm-gc</div></div>
-    <div class="stat"><div class="n" data-count="tests">732</div><div class="l">js</div></div>
-    <div class="stat"><div class="n" data-count="tests">732</div><div class="l">native</div></div>
+    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">wasm</div></div>
+    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">wasm-gc</div></div>
+    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">js</div></div>
+    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">native</div></div>
   </div>
 
   <h3>Run the suite</h3>
@@ -2871,8 +2871,8 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
   size : <span class="fn">@geom.</span>Size
 }</pre>
       <div class="api-methods">
-        <div class="api-method" data-q="frame_line"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Decor::frame_line(Self, <span class="fn">@geom.</span>Spacing, Int32, <span class="fn">@strip.</span>Strip?) -&gt; <span class="fn">@strip.</span>Strip</pre></div>
-        <div class="api-method" data-q="line"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Decor::line(Self, Int32) -&gt; <span class="fn">@strip.</span>Strip</pre></div>
+        <div class="api-method" data-q="frame_line"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Decor::frame_line(Self, <span class="fn">@geom.</span>Spacing, Int32, <span class="fn">@strip.</span>Strip?, edge? : <span class="fn">@style.</span>Style) -&gt; <span class="fn">@strip.</span>Strip</pre></div>
+        <div class="api-method" data-q="line"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Decor::line(Self, Int32, edge? : <span class="fn">@style.</span>Style) -&gt; <span class="fn">@strip.</span>Strip</pre></div>
       </div>
     </div>
     <div class="api-item" data-q="design display">
@@ -2942,6 +2942,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
   offset_y : Int32
   transition : Int32
   scrollbar : <span class="fn">@style.</span>Style?
+  border_style : <span class="fn">@style.</span>Style?
   width : <span class="fn">@layout.</span>Extent?
   height : <span class="fn">@layout.</span>Extent?
   min_width : Int32?
@@ -3027,12 +3028,13 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
   offset_y : Int32?
   transition : Int32?
   scrollbar : <span class="fn">@style.</span>Style?
+  border_style : <span class="fn">@style.</span>Style?
   text : <span class="fn">@style.</span>Style?
 }</pre>
       <div class="api-methods">
         <div class="api-method" data-q="is_empty"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Styles::is_empty(Self) -&gt; Bool</pre></div>
         <div class="api-method" data-q="merge"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Styles::merge(Self, Self) -&gt; Self</pre></div>
-        <div class="api-method" data-q="new"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Styles::new(display? : Display, width? : <span class="fn">@layout.</span>Extent, height? : <span class="fn">@layout.</span>Extent, min_width? : Int32, max_width? : Int32, min_height? : Int32, max_height? : Int32, padding? : <span class="fn">@geom.</span>Spacing, margin? : <span class="fn">@geom.</span>Spacing, border? : EdgeKind, align? : Align, dock? : Edge, anchor? : <span class="fn">@layout.</span>Anchor, pivot? : <span class="fn">@layout.</span>Pivot, column_span? : Int32, row_span? : Int32, offset_x? : Int32, offset_y? : Int32, transition? : Int32, scrollbar? : <span class="fn">@style.</span>Style, text? : <span class="fn">@style.</span>Style) -&gt; Self</pre></div>
+        <div class="api-method" data-q="new"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Styles::new(display? : Display, width? : <span class="fn">@layout.</span>Extent, height? : <span class="fn">@layout.</span>Extent, min_width? : Int32, max_width? : Int32, min_height? : Int32, max_height? : Int32, padding? : <span class="fn">@geom.</span>Spacing, margin? : <span class="fn">@geom.</span>Spacing, border? : EdgeKind, align? : Align, dock? : Edge, anchor? : <span class="fn">@layout.</span>Anchor, pivot? : <span class="fn">@layout.</span>Pivot, column_span? : Int32, row_span? : Int32, offset_x? : Int32, offset_y? : Int32, transition? : Int32, scrollbar? : <span class="fn">@style.</span>Style, border_style? : <span class="fn">@style.</span>Style, text? : <span class="fn">@style.</span>Style) -&gt; Self</pre></div>
       </div>
     </div>
     <div class="api-item" data-q="design stylesheet">

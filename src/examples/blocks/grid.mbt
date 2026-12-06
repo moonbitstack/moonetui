@@ -213,6 +213,18 @@ pub fn Grid::drop(self : Grid) -> Unit {
 }
 
 ///|
+pub fn Grid::hard_drop(self : Grid) -> Unit {
+  if self.stage != Playing {
+    return
+  }
+  while self.fits(self.piece()) {
+    self.py = self.py + 1
+  }
+  self.py = self.py - 1
+  self.settle()
+}
+
+///|
 fn Grid::settle(self : Grid) -> Unit {
   for cell in self.piece() {
     let (x, y) = cell
@@ -295,10 +307,10 @@ pub const ROWS : Int32 = TALL + 2
 pub const COLS : Int32 = WIDE * 2 + 2 + 3 + PANEL
 
 ///|
-const PANEL : Int32 = 12
+const PANEL : Int32 = 14
 
 ///|
-let frame_style : @style.Style = @style.Style::new(fg=@theme.faint)
+let frame_style : @style.Style = @theme.faint_style
 
 ///|
 let label_style : @style.Style = @style.Style::new(fg=@theme.muted)
@@ -307,12 +319,31 @@ let label_style : @style.Style = @style.Style::new(fg=@theme.muted)
 let value_style : @style.Style = @style.Style::new(fg=@theme.ink, bold=true)
 
 ///|
-/// What the piece under the cursor, a settled block or the empty well shows at
-/// a cell.
+/// Lowest row `py` where the current piece still fits.
+pub fn Grid::ghost_y(self : Grid) -> Int32 {
+  let saved = self.py
+  while self.fits(self.piece()) {
+    self.py = self.py + 1
+  }
+  let res = self.py - 1
+  self.py = saved
+  res
+}
+
+///|
+/// What the piece under the cursor, a ghost landing cell, a settled block, or
+/// the empty well shows at a cell.
 fn Grid::block(self : Grid, x : Int32, y : Int32) -> @strip.Strip {
   let piece = if self.stage == Title { [] } else { self.piece() }
   if piece.iter().any(cell => cell == (x, y)) {
     return @strip.Strip::of("██", self.colour(self.kind + 1))
+  }
+  if self.stage == Playing {
+    let gy = self.ghost_y()
+    let dy = gy - self.py
+    if dy > 0 && piece.iter().any(cell => cell == (x, y - dy)) {
+      return @strip.Strip::of("▒▒", ghost_style)
+    }
   }
   let value = self.cells[y * WIDE + x]
   if value > 0 {
@@ -386,26 +417,83 @@ fn Grid::panel(self : Grid, at : Int32) -> @strip.Strip {
     }
     @strip.Strip::join(parts)
   }
+  let inner_w = PANEL - 2
+  let box_row = (content : @strip.Strip) => {
+    @strip.Strip::join([
+      @strip.Strip::of("│ ", frame_style),
+      content.pad_to(inner_w - 1, @style.Style::new()),
+      @strip.Strip::of("│", frame_style),
+    ])
+  }
   let line = match at {
-    1 => label("next")
+    0 => {
+      let head = "╭─ NEXT "
+      let fill = PANEL - @strip.str_cells(head) - 1
+      @strip.Strip::from_segs([
+        @strip.Seg::new(head, @style.Style::new(fg=@theme.accent, bold=true)),
+        @strip.Seg::new(
+          if fill > 0 {
+            @theme.repeat("─", fill)
+          } else {
+            ""
+          },
+          frame_style,
+        ),
+        @strip.Seg::new("╮", frame_style),
+      ])
+    }
+    1 => box_row(@strip.Strip::empty())
+    2 =>
+      box_row(
+        if self.stage == Title {
+          @strip.Strip::empty()
+        } else {
+          preview(0)
+        },
+      )
     3 =>
-      if self.stage == Title {
-        @strip.Strip::blank(0, @style.Style::new())
-      } else {
-        preview(0)
-      }
-    4 =>
-      if self.stage == Title {
-        @strip.Strip::blank(0, @style.Style::new())
-      } else {
-        preview(1)
-      }
-    7 => label("score")
-    8 => value(self.score)
-    10 => label("lines")
-    11 => value(self.lines)
-    13 => label("level")
-    14 => value(self.level)
+      box_row(
+        if self.stage == Title {
+          @strip.Strip::empty()
+        } else {
+          preview(1)
+        },
+      )
+    4 => box_row(@strip.Strip::empty())
+    5 =>
+      @strip.Strip::of(
+        "╰" + @theme.repeat("─", inner_w) + "╯",
+        frame_style,
+      )
+    7 => {
+      let head = "╭─ STATS "
+      let fill = PANEL - @strip.str_cells(head) - 1
+      @strip.Strip::from_segs([
+        @strip.Seg::new(head, @style.Style::new(fg=@theme.accent, bold=true)),
+        @strip.Seg::new(
+          if fill > 0 {
+            @theme.repeat("─", fill)
+          } else {
+            ""
+          },
+          frame_style,
+        ),
+        @strip.Seg::new("╮", frame_style),
+      ])
+    }
+    8 => box_row(label("score"))
+    9 => box_row(value(self.score))
+    10 => box_row(@strip.Strip::empty())
+    11 => box_row(label("lines"))
+    12 => box_row(value(self.lines))
+    13 => box_row(@strip.Strip::empty())
+    14 => box_row(label("level"))
+    15 => box_row(value(self.level))
+    16 =>
+      @strip.Strip::of(
+        "╰" + @theme.repeat("─", inner_w) + "╯",
+        frame_style,
+      )
     _ => @strip.Strip::blank(0, @style.Style::new())
   }
   line.pad_to(PANEL, @style.Style::new())
@@ -455,11 +543,11 @@ impl @widget.Widget for Grid with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Char(32) => {
+        Char(32) | Enter => {
           match self.stage {
             Title => self.start()
             Over => self.start()
-            Playing => self.drop()
+            Playing => self.hard_drop()
           }
           ctx.repaint()
           true
@@ -469,22 +557,22 @@ impl @widget.Widget for Grid with fn handle(self, ctx, msg) {
           ctx.repaint()
           true
         }
-        Left => {
+        Left | Char(97) | Char(104) => {
           self.shift(-1)
           ctx.repaint()
           true
         }
-        Right => {
+        Right | Char(100) | Char(108) => {
           self.shift(1)
           ctx.repaint()
           true
         }
-        Up => {
+        Up | Char(119) | Char(107) => {
           self.turn()
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(115) | Char(106) => {
           self.drop()
           ctx.repaint()
           true
@@ -522,7 +610,8 @@ pub fn Screen::new() -> Screen {
       [
         ("←→", "move"),
         ("↑", "turn"),
-        ("↓ space", "drop"),
+        ("↓", "drop"),
+        ("space", "slam"),
         ("r", "again"),
         ("q", "quit"),
       ],

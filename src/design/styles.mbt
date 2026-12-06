@@ -150,6 +150,7 @@ pub(all) struct Styles {
   offset_y : Int32?
   transition : Int32?
   scrollbar : @style.Style?
+  border_style : @style.Style?
   text : @style.Style?
 }
 
@@ -181,6 +182,7 @@ pub let empty : Styles = {
   offset_y: None,
   transition: None,
   scrollbar: None,
+  border_style: None,
   text: None,
 }
 
@@ -206,6 +208,7 @@ pub fn Styles::new(
   offset_y? : Int32,
   transition? : Int32,
   scrollbar? : @style.Style,
+  border_style? : @style.Style,
   text? : @style.Style,
 ) -> Styles {
   {
@@ -229,6 +232,7 @@ pub fn Styles::new(
     offset_y,
     transition,
     scrollbar,
+    border_style,
     text,
   }
 }
@@ -261,6 +265,12 @@ pub fn Styles::merge(self : Styles, other : Styles) -> Styles {
     offset_y: pick(other.offset_y, self.offset_y),
     transition: pick(other.transition, self.transition),
     scrollbar: match (self.scrollbar, other.scrollbar) {
+      (Some(lower), Some(upper)) => Some(lower.merge(upper))
+      (_, Some(upper)) => Some(upper)
+      (Some(lower), None) => Some(lower)
+      (None, None) => None
+    },
+    border_style: match (self.border_style, other.border_style) {
       (Some(lower), Some(upper)) => Some(lower.merge(upper))
       (_, Some(upper)) => Some(upper)
       (Some(lower), None) => Some(lower)
@@ -300,6 +310,7 @@ pub(all) struct Resolved {
   offset_y : Int32
   transition : Int32
   scrollbar : @style.Style?
+  border_style : @style.Style?
   width : @layout.Extent?
   height : @layout.Extent?
   min_width : Int32?
@@ -331,6 +342,7 @@ pub let bare : Resolved = {
   offset_y: 0,
   transition: 0,
   scrollbar: None,
+  border_style: None,
   width: None,
   height: None,
   min_width: None,
@@ -367,6 +379,7 @@ pub fn Resolved::of(styles : Styles, inherited : @style.Style) -> Resolved {
       None => 0
     },
     scrollbar: styles.scrollbar,
+    border_style: styles.border_style,
     width: styles.width,
     height: styles.height,
     min_width: styles.min_width,
@@ -430,8 +443,12 @@ pub extend Decor with Debug::{to_repr}
 pub extend Decor with Eq::{not_equal, equal}
 
 ///|
-pub fn Decor::line(self : Decor, row : Int32) -> @strip.Strip {
-  self.frame_line(@geom.Spacing::all(0), row, None)
+pub fn Decor::line(
+  self : Decor,
+  row : Int32,
+  edge? : @style.Style,
+) -> @strip.Strip {
+  self.frame_line(@geom.Spacing::all(0), row, None, edge?)
 }
 
 ///|
@@ -440,6 +457,7 @@ pub fn Decor::frame_line(
   padding : @geom.Spacing,
   row : Int32,
   content : @strip.Strip?,
+  edge? : @style.Style,
 ) -> @strip.Strip {
   let width = self.size.width
   let height = self.size.height
@@ -469,18 +487,20 @@ pub fn Decor::frame_line(
         Some(_) => body
         None => @strip.Strip::blank(width, self.style)
       }
-    kind =>
+    kind => {
+      let border = edge.unwrap_or(self.style)
       if row == 0 || row == height - 1 {
         @widget.frame(
           kind.glyphs(),
           row,
           self.size,
-          self.style,
+          border,
           @strip.Strip::empty(),
         )
       } else {
-        @widget.frame(kind.glyphs(), row, self.size, self.style, body)
+        @widget.frame(kind.glyphs(), row, self.size, border, body)
       }
+    }
   }
 }
 

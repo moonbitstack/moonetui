@@ -254,7 +254,7 @@ fn[D] App::dress_line(
     size: rect.size(),
   }
   match self.root.find(id) {
-    None => decor.line(line)
+    None => decor.line(line, edge?=res.border_style)
     Some(widget) => {
       let ring = match res.border {
         @design.Off => 0
@@ -272,7 +272,7 @@ fn[D] App::dress_line(
       } else {
         None
       }
-      decor.frame_line(res.padding, line, content)
+      decor.frame_line(res.padding, line, content, edge?=res.border_style)
     }
   }
 }
@@ -348,5 +348,5 @@ fn[D] App::bar_line(
     }
     Some(strip)
   }
-  decor.frame_line(res.padding, line, content)
+  decor.frame_line(res.padding, line, content, edge?=res.border_style)
 }

@@ -301,22 +301,22 @@ impl @widget.Widget for Field with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(119) | Char(107) => {
           self.steer(0, -1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(115) | Char(106) => {
           self.steer(0, 1)
           ctx.repaint()
           true
         }
-        Left => {
+        Left | Char(97) | Char(104) => {
           self.steer(-1, 0)
           ctx.repaint()
           true
         }
-        Right => {
+        Right | Char(100) | Char(108) => {
           self.steer(1, 0)
           ctx.repaint()
           true
@@ -343,6 +343,37 @@ impl @widget.Widget for Field with fn handle(self, ctx, msg) {
           self.cy = 5
           ctx.repaint()
           true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        Down if m.button == 0 || m.button == 2 => {
+          let top = if ctx.size.height > TALL {
+            (ctx.size.height - TALL) / 2
+          } else {
+            0
+          }
+          let left = if ctx.size.width > WIDE {
+            (ctx.size.width - WIDE) / 2
+          } else {
+            0
+          }
+          let gy = m.y - top - 1
+          let gx = (m.x - left - 1) / 3
+          if gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE {
+            self.cx = gx
+            self.cy = gy
+            if m.button == 2 {
+              self.toggle_flag()
+            } else {
+              self.reveal()
+            }
+            ctx.repaint()
+            true
+          } else {
+            false
+          }
         }
         _ => false
       }

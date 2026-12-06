@@ -1,7 +1,10 @@
 // The rows of the first programme: `moon run --target js src/examples/hello/main`.
 import {
   "moonbitstack/moonetui/app",
+  "moonbitstack/moonetui/design",
+  "moonbitstack/moonetui/examples/theme",
   "moonbitstack/moonetui/layout",
+  "moonbitstack/moonetui/style",
   "moonbitstack/moonetui/widget",
 }
 
@@ -9,5 +12,4 @@ import {
   "moonbitstack/moonetui/driver",
   "moonbitstack/moonetui/examples/frames",
   "moonbitstack/moonetui/geom",
-  "moonbitstack/moonetui/style",
 } for "test"

@@ -18,7 +18,11 @@ pub let menu_id : Int32 = 10_003
 ///|
 pub fn Gallery::new() -> Gallery {
   let demos = demos()
-  let menu = @widget.OptionList::new()
+  let menu = @widget.OptionList::new(
+    highlight=@theme.cursor,
+    blurred_highlight=@style.Style::new(fg=@theme.ink, bg=@theme.surface),
+    separator_style=@theme.faint_style,
+  )
   for i, demo in demos {
     menu.add_option(@widget.Choice::new(demo.name))
     if i + 1 < demos.length() && demos[i + 1].group != demo.group {
@@ -54,8 +58,17 @@ pub fn Gallery::tree(self : Gallery) -> @app.Node {
         [
           @app.leaf(
             10_005,
-            @widget.label(demo.note, style=@style.Style::new(dim=true)),
-            box=line(2),
+            @theme.line(width => {
+              @strip.Strip::of(demo.note, @theme.quiet)
+              .crop(0, width)
+              .pad_to(width, @style.default)
+            }),
+            box=line(1),
+          ),
+          @app.leaf(
+            10_007,
+            @theme.line(width => @theme.rule(width~)),
+            box=line(1),
           ),
           demo.tree,
         ],
@@ -81,15 +94,27 @@ pub fn Gallery::sheet(self : Gallery) -> @design.Stylesheet {
   let sheet = @theme.sheet()
   sheet.add(
     @design.Sel::new(classes=["menu"]),
-    @design.Styles::new(border=Round, padding=@geom.Spacing::horizontal(1)),
+    @design.Styles::new(
+      border=@design.Round,
+      border_style=@theme.faint_style,
+      padding=@geom.Spacing::horizontal(1),
+    ),
   )
   sheet.add(
     @design.Sel::new(classes=["menu"], focus=true),
-    @design.Styles::new(border=Heavy),
+    @design.Styles::new(border=@design.Round, border_style=@theme.mark),
   )
   sheet.add(
     @design.Sel::new(classes=["stage"]),
-    @design.Styles::new(border=Round, padding=@geom.Spacing::horizontal(1)),
+    @design.Styles::new(
+      border=@design.Round,
+      border_style=@theme.faint_style,
+      padding=@geom.Spacing::horizontal(1),
+    ),
+  )
+  sheet.add(
+    @design.Sel::new(classes=["stage"], focus=true),
+    @design.Styles::new(border=@design.Round, border_style=@theme.mark),
   )
   for rule in self.demos[self.at].sheet.list() {
     sheet.add(rule.sel, rule.styles)

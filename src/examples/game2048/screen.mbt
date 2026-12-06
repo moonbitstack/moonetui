@@ -126,22 +126,22 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(119) | Char(107) => {
           self.grid.slide(0)
           ctx.repaint()
           true
         }
-        Right => {
+        Right | Char(100) | Char(108) => {
           self.grid.slide(1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(115) | Char(106) => {
           self.grid.slide(2)
           ctx.repaint()
           true
         }
-        Left => {
+        Left | Char(97) | Char(104) => {
           self.grid.slide(3)
           ctx.repaint()
           true

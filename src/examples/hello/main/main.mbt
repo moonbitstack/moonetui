@@ -5,7 +5,7 @@
 fn main raise {
   let screen = @hello.Screen::new()
   let tty = @node.NodeTty::new()
-  let ui = @app.App::new(tty, screen.root, base=@style.Style::new(), quit=[
+  let ui = @app.App::new(tty, screen.root, sheet=@hello.sheet(), quit=[
     @app.ctrl_c, @app.esc, @app.q,
   ])
   ui.start()

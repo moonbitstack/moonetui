@@ -304,11 +304,15 @@ fn centred(text : String, width : Int32, style : @style.Style) -> @strip.Strip {
   let pad = (width - @strip.str_cells(text)) / 2
   if pad <= 0 {
     return @strip.Strip::of(text, style)
+      .crop(0, width)
+      .pad_to(width, blank_style)
   }
   @strip.Strip::join([
     @strip.Strip::blank(pad, blank_style),
     @strip.Strip::of(text, style),
   ])
+  .crop(0, width)
+  .pad_to(width, blank_style)
 }
 
 ///|
@@ -478,7 +482,7 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Char(32) => {
+        Char(32) | Enter => {
           match self.phase {
             Title => self.start()
             Over => self.start()
@@ -492,22 +496,22 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
           ctx.repaint()
           true
         }
-        Up => {
+        Up | Char(119) | Char(107) => {
           self.turn(0)
           ctx.repaint()
           true
         }
-        Right => {
+        Right | Char(100) | Char(108) => {
           self.turn(1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(115) | Char(106) => {
           self.turn(2)
           ctx.repaint()
           true
         }
-        Left => {
+        Left | Char(97) | Char(104) => {
           self.turn(3)
           ctx.repaint()
           true

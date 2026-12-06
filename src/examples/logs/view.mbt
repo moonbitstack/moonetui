@@ -6,9 +6,6 @@
 // a reader can see the errors coming before they arrive.
 
 ///|
-let frame_style : @style.Style = @style.Style::new(fg=@theme.muted)
-
-///|
 let head_style : @style.Style = @style.Style::new(fg=@theme.accent, bold=true)
 
 ///|
@@ -38,15 +35,6 @@ let picked : @style.Style = @style.Style::new(bg=@style.Rgb(0x1c, 0x22, 0x33))
 let bar_style : @style.Style = @style.Style::new(
   bg=@style.Rgb(0x0d, 0x10, 0x18),
 )
-
-///|
-fn rule(count : Int32) -> String {
-  let out = StringBuilder()
-  for _ in 0..<count {
-    out.write_string("─")
-  }
-  out.to_string()
-}
 
 ///|
 fn spaces(count : Int32) -> String {
@@ -160,7 +148,7 @@ impl @widget.Widget for Tail with fn render_line(self, row, size) {
     )
   }
   if row == 1 {
-    return @strip.Strip::of(rule(width), frame_style)
+    return @theme.rule(width~)
   }
   if row == height - 2 {
     return self.filter_bar(width)
@@ -226,9 +214,14 @@ fn Tail::filter_bar(self : Tail, width : Int32) -> @strip.Strip {
       self.count_slot(slot).to_string() +
       " "
     let style = if on {
-      @style.Style::new(fg=@style.black, bg=@theme.accent, bold=true)
+      let fg = match slot {
+        0 => @theme.accent
+        1 => @theme.warn
+        _ => @theme.bad
+      }
+      @style.Style::new(fg~, bg=@theme.picked, bold=true)
     } else {
-      @style.Style::new(fg=@theme.muted, bg=@style.Rgb(0x0d, 0x10, 0x18))
+      @style.Style::new(fg=@theme.faint, bg=@theme.surface)
     }
     parts.push(@strip.Strip::of(text, style))
     parts.push(@strip.Strip::of(" ", bar_style))
@@ -291,9 +284,27 @@ impl @widget.Widget for Tail with fn handle(self, ctx, msg) {
             self.next_error()
           } else if ch == 32 {
             self.hold()
+          } else if ch == 106 {
+            self.walk(1)
+          } else if ch == 107 {
+            self.walk(-1)
+          } else if ch == 103 {
+            self.walk(-10000)
+          } else if ch == 71 {
+            self.walk(10000)
           } else {
             return false
           }
+          ctx.repaint()
+          true
+        }
+        Home => {
+          self.walk(-10000)
+          ctx.repaint()
+          true
+        }
+        End => {
+          self.walk(10000)
           ctx.repaint()
           true
         }
@@ -341,6 +352,61 @@ impl @widget.Widget for Tail with fn handle(self, ctx, msg) {
           } else {
             false
           }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.walk(-3)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.walk(3)
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 => {
+          let h = ctx.size.height
+          if m.y == h - 2 {
+            let labels : Array[String] = ["1 info", "2 warn", "3 error"]
+            let mut x = 1
+            for slot in 0..<3 {
+              let w = @strip.str_cells(
+                " " +
+                labels[slot] +
+                " " +
+                self.count_slot(slot).to_string() +
+                " ",
+              )
+              if m.x >= x && m.x < x + w {
+                self.toggle(slot)
+                ctx.repaint()
+                return true
+              }
+              x = x + w + 1
+            }
+            return false
+          }
+          let rows = h - 4
+          if m.y >= 2 && m.y < 2 + rows {
+            let space = self.visible()
+            let offset = if self.follow && space.length() > rows {
+              space.length() - rows
+            } else if self.cursor >= rows - 1 {
+              self.cursor - rows + 2
+            } else {
+              0
+            }
+            let target = offset + (m.y - 2)
+            if target >= 0 && target < space.length() {
+              self.walk(target - self.cursor)
+              ctx.repaint()
+              return true
+            }
+          }
+          false
+        }
         _ => false
       }
     _ => false

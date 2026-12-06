@@ -2,7 +2,6 @@
 import {
   "moonbitstack/moonetui/app",
   "moonbitstack/moonetui/driver/node",
-  "moonbitstack/moonetui/style",
   "moonbitstack/moonetui/examples/hello",
 }
 

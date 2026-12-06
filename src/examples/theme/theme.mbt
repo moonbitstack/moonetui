@@ -110,14 +110,22 @@ pub let cap : @style.Style = look.cap()
 /// stay right on an 8-colour console.
 pub fn sheet() -> @design.Stylesheet {
   let sheet = look.sheet()
-  sheet.add(@design.Sel::new(), @design.Styles::new(text=body))
+  sheet.add(
+    @design.Sel::new(),
+    @design.Styles::new(text=body, scrollbar=@style.Style::new(fg=faint)),
+  )
   sheet.add(@design.Sel::new(name="Header"), @design.Styles::new(text=mark))
   sheet.add(
     @design.Sel::new(classes=["framed"]),
     @design.Styles::new(
       border=@design.Round,
+      border_style=faint_style,
       padding=@geom.Spacing::horizontal(1),
     ),
+  )
+  sheet.add(
+    @design.Sel::new(classes=["framed"], focus=true),
+    @design.Styles::new(border_style=mark),
   )
   sheet.add(
     @design.Sel::new(classes=["bar"]),

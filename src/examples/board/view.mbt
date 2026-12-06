@@ -9,7 +9,7 @@
 const GAP : Int32 = 2
 
 ///|
-let frame_style : @style.Style = @style.Style::new(fg=@theme.muted)
+let frame_style : @style.Style = @theme.faint_style
 
 ///|
 let title_style : @style.Style = @style.Style::new(fg=@theme.accent, bold=true)
@@ -65,7 +65,11 @@ fn body_line(
   style : @style.Style,
   inner : Int32,
 ) -> @strip.Strip {
-  @strip.Strip::of(cut(text, inner), style).pad_to(inner, @style.Style::new())
+  let pad = if inner > 2 { inner - 2 } else { inner }
+  @strip.Strip::join([
+    @strip.Strip::of(" ", @style.Style::new()),
+    @strip.Strip::of(cut(text, pad), style),
+  ]).pad_to(inner, @style.Style::new())
 }
 
 ///|
@@ -81,13 +85,20 @@ fn right(text : String, width : Int32) -> String {
 
 ///|
 /// A bar of eighths, filled to `part` of `of`.
-fn bar(part : Int32, of : Int32, width : Int32) -> String {
+fn bar_strip(
+  part : Int32,
+  of : Int32,
+  width : Int32,
+  style : @style.Style,
+) -> @strip.Strip {
   let full = if of <= 0 { 0 } else { part * width / of }
-  let out = StringBuilder()
-  for i in 0..<width {
-    out.write_string(if i < full { "█" } else { "░" })
-  }
-  out.to_string()
+  @strip.Strip::join([
+    @strip.Strip::of(@theme.repeat("━", full), style),
+    @strip.Strip::of(
+      @theme.repeat("─", if width > full { width - full } else { 0 }),
+      @theme.edge,
+    ),
+  ])
 }
 
 ///|
@@ -144,6 +155,7 @@ fn month_rows(inner : Int32, iy : Int32) -> @strip.Strip {
     if iy == 3 {
       // The fifteenth is a Sunday, and it gets a band of its own.
       return @strip.Strip::join([
+        @strip.Strip::of(" ", @style.Style::new()),
         @strip.Strip::of(
           "15",
           @style.Style::new(fg=@style.black, bg=@theme.accent, bold=true),
@@ -177,9 +189,10 @@ fn Board::cell(
         let box = if on { "[x] " } else { "[ ] " }
         let text = box + chores[iy]
         if iy == self.cursor {
-          return @strip.Strip::of(cut(text, inner), picked).pad_to(
-            inner, picked_bg,
-          )
+          return @strip.Strip::join([
+            @strip.Strip::of(" ", picked_bg),
+            @strip.Strip::of(cut(text, inner - 2), picked),
+          ]).pad_to(inner, picked_bg)
         }
         return body_line(text, if on { done_style } else { ink }, inner)
       }
@@ -193,10 +206,13 @@ fn Board::cell(
           "/" +
           self.done.length().to_string() +
           "  done"
-        let room = inner - @strip.str_cells(left)
+        let room = inner - @strip.str_cells(left) - 2
         return @strip.Strip::join([
-          @strip.Strip::of(
-            bar(done, self.done.length(), room),
+          @strip.Strip::of(" ", @style.Style::new()),
+          bar_strip(
+            done,
+            self.done.length(),
+            room,
             if done == self.done.length() {
               @style.Style::new(fg=@theme.good, bold=true)
             } else {
@@ -204,7 +220,7 @@ fn Board::cell(
             },
           ),
           @strip.Strip::of(left, dim),
-        ])
+        ]).pad_to(inner, @style.Style::new())
       }
       @strip.Strip::blank(inner, @style.Style::new())
     }
@@ -263,9 +279,10 @@ fn Board::cell(
           },
         )
         @strip.Strip::join([
+          @strip.Strip::of(" ", @style.Style::new()),
           dot,
           @strip.Strip::of(hash + " ", dim),
-          @strip.Strip::of(cut(subject, inner - 10), ink),
+          @strip.Strip::of(cut(subject, inner - 12), ink),
         ]).pad_to(inner, @style.Style::new())
       } else if iy == 6 {
         body_line("6 today · 1 to push", dim, inner)
@@ -313,10 +330,7 @@ fn Board::cell(
         if label == "" {
           return @strip.Strip::join([
             @strip.Strip::of("  ", @style.Style::new()),
-            @strip.Strip::of(
-              bar(filled, 100, inner - 10),
-              @style.Style::new(fg=style),
-            ),
+            bar_strip(filled, 100, inner - 6, @style.Style::new(fg=style)),
           ]).pad_to(inner, @style.Style::new())
         }
         return reading(label, value, @style.Style::new(fg=@theme.ink)).pad_to(
@@ -334,6 +348,7 @@ fn Board::cell(
         let (at, what, how) = agenda[iy]
         let live = iy == 1
         @strip.Strip::join([
+          @strip.Strip::of(" ", @style.Style::new()),
           @strip.Strip::of(
             if live {
               "▸ "
@@ -347,7 +362,7 @@ fn Board::cell(
             },
           ),
           @strip.Strip::of(at + " ", if live { lit } else { dim }),
-          @strip.Strip::of(cut(what, inner - 13), ink),
+          @strip.Strip::of(cut(what, inner - 15), ink),
           @strip.Strip::of(" " + how, dim),
         ]).pad_to(inner, @style.Style::new())
       } else if iy == 6 {
@@ -476,12 +491,12 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(107) => {
           self.shift(-1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(106) => {
           self.shift(1)
           ctx.repaint()
           true
@@ -495,6 +510,38 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
           self.refresh()
           ctx.repaint()
           true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.shift(-1)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.shift(1)
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 => {
+          let pw = (ctx.size.width - GAP * 2) / 3
+          let used = pw * 3 + GAP * 2
+          let offset = if ctx.size.width > used {
+            (ctx.size.width - used) / 2
+          } else {
+            0
+          }
+          if m.x >= offset && m.x < offset + pw && m.y >= 3 && m.y < 8 {
+            let row_idx = m.y - 3
+            self.shift(row_idx - self.cursor)
+            self.toggle()
+            ctx.repaint()
+            true
+          } else {
+            false
+          }
         }
         _ => false
       }

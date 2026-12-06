@@ -398,6 +398,21 @@ impl @widget.Widget for Doc with fn handle(self, ctx, msg) {
             ctx.repaint()
             return true
           }
+          if ch == 106 {
+            self.walk(1)
+            ctx.repaint()
+            return true
+          }
+          if ch == 107 {
+            self.walk(-1)
+            ctx.repaint()
+            return true
+          }
+          if ch == 104 || ch == 108 || ch == 32 {
+            self.fold()
+            ctx.repaint()
+            return true
+          }
           false
         }
         Up => {
@@ -410,7 +425,27 @@ impl @widget.Widget for Doc with fn handle(self, ctx, msg) {
           ctx.repaint()
           true
         }
-        Left => {
+        PageUp => {
+          self.walk(-10)
+          ctx.repaint()
+          true
+        }
+        PageDown => {
+          self.walk(10)
+          ctx.repaint()
+          true
+        }
+        Home => {
+          self.walk(-10000)
+          ctx.repaint()
+          true
+        }
+        End => {
+          self.walk(10000)
+          ctx.repaint()
+          true
+        }
+        Left | Right => {
           self.fold()
           ctx.repaint()
           true
@@ -441,6 +476,20 @@ impl @widget.Widget for Doc with fn handle(self, ctx, msg) {
           } else {
             false
           }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.walk(-2)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.walk(2)
+          ctx.repaint()
+          true
+        }
         _ => false
       }
     _ => false

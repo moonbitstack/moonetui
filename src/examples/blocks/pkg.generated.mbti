@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub const COLS : Int32 = 37
+pub const COLS : Int32 = 39
 
 pub const ROWS : Int32 = 20
 
@@ -37,6 +37,8 @@ pub struct Grid {
 pub fn Grid::cell(Self, Int32, Int32) -> Int32
 pub fn Grid::drop(Self) -> Unit
 pub fn Grid::fall(Self) -> Unit
+pub fn Grid::ghost_y(Self) -> Int32
+pub fn Grid::hard_drop(Self) -> Unit
 pub fn Grid::level(Self) -> Int32
 pub fn Grid::lines(Self) -> Int32
 pub fn Grid::new() -> Self

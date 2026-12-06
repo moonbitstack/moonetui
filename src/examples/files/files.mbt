@@ -134,14 +134,14 @@ let file_style : @style.Style = @style.Style::new(fg=@theme.ink)
 let dim_style : @style.Style = @style.Style::new(fg=@theme.muted)
 
 ///|
-
-///|
-fn repeat(glyph : String, count : Int32) -> String {
-  let out = StringBuilder()
-  for _ in 0..<count {
-    out.write_string(glyph)
+fn kind_tag(name : String, dir : Bool) -> String {
+  if dir {
+    return "dir"
   }
-  out.to_string()
+  match name.rev_find(".") {
+    Some(i) => name[i + 1:].to_owned()
+    None => "file"
+  }
 }
 
 ///|
@@ -158,12 +158,12 @@ fn column_row(
   }
   let index = list[body]
   let text = if is_dir[index] { names[index] + "/" } else { names[index] }
-  let pad = width - @strip.str_cells(text)
-  let line = if pad > 0 { text + repeat(" ", pad) } else { text }
-  // A column the cursor is not in is dimmer than the one it is: the eye reads
-  // where it is before it reads what is there.
-  let style = if live && body == cursor {
+  let tag = kind_tag(names[index], is_dir[index])
+  let active = body == cursor
+  let style = if live && active {
     @theme.cursor
+  } else if !live && active {
+    @style.Style::new(fg=@theme.ink, bg=@theme.surface)
   } else if !live {
     @theme.quiet
   } else if is_dir[index] {
@@ -171,13 +171,32 @@ fn column_row(
   } else {
     file_style
   }
-  if live && body == cursor {
-    return @strip.Strip::join([
-      @strip.Strip::of("▌", @theme.marker),
-      @strip.Strip::of(line, style).pad_to(width - 1, style),
-    ]).crop(0, width)
+  let bg_style = if live && active {
+    @theme.cursor
+  } else if !live && active {
+    @style.Style::new(bg=@theme.surface)
+  } else {
+    @style.Style::new()
   }
-  @strip.Strip::of(line, style)
+  let tag_style = if live && active {
+    @theme.cursor
+  } else {
+    @theme.faint_style
+  }
+  let lead = if live && active {
+    @strip.Strip::of("▌", @theme.marker)
+  } else {
+    @strip.Strip::of(" ", bg_style)
+  }
+  let tag_w = @strip.str_cells(tag) + 1
+  let name_w = if width - 1 - tag_w > 1 { width - 1 - tag_w } else { 1 }
+  @strip.Strip::join([
+    lead,
+    @strip.Strip::of(@theme.fit(text, name_w), style).crop(0, name_w),
+    @strip.Strip::of(tag + " ", tag_style),
+  ])
+  .crop(0, width)
+  .pad_to(width, bg_style)
 }
 
 ///|
@@ -237,16 +256,51 @@ impl @widget.Widget for Files with fn render_line(self, row, size) {
   let columns = if left_index >= 0 { 3 } else { 2 }
   let gap = 3
   let column_width = (width - gap * (columns - 1)) / columns
-  let gap_strip = @strip.Strip::join([@strip.Strip::of("│ ", @theme.edge)])
+  let gap_strip = @strip.Strip::join([@strip.Strip::of(" │ ", @theme.edge)])
+  if body == 0 {
+    let heads : Array[@strip.Strip] = []
+    if left_index >= 0 {
+      heads.push(
+        @theme.head(
+          "parent",
+          count=left.length().to_string(),
+          width=column_width,
+        ),
+      )
+      heads.push(gap_strip)
+    }
+    heads.push(
+      @theme.head(
+        "current",
+        count=rows.length().to_string(),
+        width=column_width,
+        active=true,
+      ),
+    )
+    if columns == 3 || right.length() > 0 {
+      heads.push(gap_strip)
+      heads.push(
+        @theme.head(
+          "preview",
+          count=right.length().to_string(),
+          width=column_width,
+        ),
+      )
+    }
+    return @strip.Strip::join(heads)
+      .crop(0, width)
+      .pad_to(width, @style.Style::new())
+  }
+  let item = body - 1
   let parts : Array[@strip.Strip] = []
   if left_index >= 0 {
-    parts.push(column_row(left, left_index, column_width, -1, false))
+    parts.push(column_row(left, item, column_width, left_index, false))
     parts.push(gap_strip)
   }
-  parts.push(column_row(rows, body, column_width, self.at, true))
+  parts.push(column_row(rows, item, column_width, self.at, true))
   if columns == 3 || right.length() > 0 {
     parts.push(gap_strip)
-    parts.push(column_row(right, body, column_width, -1, false))
+    parts.push(column_row(right, item, column_width, -1, false))
   }
   @strip.Strip::join(parts).crop(0, width).pad_to(width, @style.Style::new())
 }
@@ -266,25 +320,79 @@ impl @widget.Widget for Files with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(107) => {
           self.shift(-1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(106) => {
           self.shift(1)
           ctx.repaint()
           true
         }
-        Right | Enter => {
+        Home => {
+          self.at = 0
+          ctx.repaint()
+          true
+        }
+        End => {
+          let n = self.rows().length()
+          if n > 0 {
+            self.at = n - 1
+          }
+          ctx.repaint()
+          true
+        }
+        Right | Enter | Char(108) => {
           self.enter()
           ctx.repaint()
           true
         }
-        Left | Backspace => {
+        Left | Backspace | Char(104) => {
           self.up()
           ctx.repaint()
           true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.shift(-1)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.shift(1)
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 && m.y >= 3 => {
+          let w = ctx.size.width
+          let has_parent = self.path.length() > 0
+          let columns = if has_parent { 3 } else { 2 }
+          let gap = 3
+          let col_w = (w - gap * (columns - 1)) / columns
+          if has_parent && m.x < col_w {
+            self.up()
+            ctx.repaint()
+            return true
+          }
+          let active_x = if has_parent { col_w + gap } else { 0 }
+          if m.x >= active_x && m.x < active_x + col_w {
+            let idx = m.y - 3
+            let rows = self.rows()
+            if idx >= 0 && idx < rows.length() {
+              if self.at == idx && is_dir[rows[idx]] {
+                self.enter()
+              } else {
+                self.at = idx
+              }
+              ctx.repaint()
+              return true
+            }
+          }
+          false
         }
         _ => false
       }

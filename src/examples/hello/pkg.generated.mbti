@@ -3,19 +3,19 @@ package "moonbitstack/moonetui/examples/hello"
 
 import {
   "moonbitstack/moonetui/app",
+  "moonbitstack/moonetui/design",
   "moonbitstack/moonetui/widget",
 }
 
 // Values
+pub fn sheet() -> @design.Stylesheet
 
 // Errors
 
 // Types and methods
 pub struct Screen {
-  head : @widget.Header
   list : @widget.ListView
   field : @widget.Input
-  foot : @widget.Footer
   root : @app.Node
 }
 pub fn Screen::choose(Self, Int32) -> Unit

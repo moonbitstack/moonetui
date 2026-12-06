@@ -27,7 +27,7 @@ test "the list moves under the arrows and the field takes what it chose" {
     script=[b"\x1b[B", b"", b"\x1b[B", b"", b"\x0d", b""],
     tick=16,
   )
-  let ui = @app.App::new(driver, screen.root, base=@style.Style::new(), quit=[
+  let ui = @app.App::new(driver, screen.root, sheet=@hello.sheet(), quit=[
     @app.ctrl_c, @app.esc, @app.q,
   ])
   let total = StringBuilder()

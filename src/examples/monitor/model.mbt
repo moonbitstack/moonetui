@@ -37,7 +37,11 @@ fn services() -> @widget.DataTable {
 ///|
 /// The region tree on the second pane.
 fn regions() -> @widget.Tree {
-  let tree = @widget.Tree::new(root_label="fleet")
+  let tree = @widget.Tree::new(
+    root_label="fleet",
+    guide_style=@theme.faint_style,
+    cursor_style=@theme.cursor,
+  )
   tree.expand(tree.root_id())
   let eu = tree.add(tree.root_id(), "eu-west", expand=true)
   let ap = tree.add(tree.root_id(), "ap-east", expand=true)
@@ -91,9 +95,11 @@ pub fn Monitor::new() -> Monitor {
     style=@theme.faint_style,
     bar_style=@style.Style::new(fg=@theme.accent),
   )
-  let clock = @widget.Digits::new(value="00:00", style=@theme.body)
+  load.set(38)
+  let clock = @widget.Digits::new(value="00:00", style=@theme.mark)
   let cmd = @widget.Input::new(
     placeholder="sort, alert or quit, then enter",
+    style=@theme.body,
     caret=Underline(blink=true),
   )
   let head = @theme.line(width => {
@@ -118,8 +124,23 @@ pub fn Monitor::new() -> Monitor {
         @app.column(
           4,
           [
+            @app.leaf(
+              10,
+              @theme.line(width => @theme.head("latency", width~)),
+              box=@layout.Box::new(extent=Cells(1)),
+            ),
             @app.leaf(5, spark, box=@layout.Box::new(extent=Cells(1))),
+            @app.leaf(
+              11,
+              @theme.line(width => @theme.head("load", width~)),
+              box=@layout.Box::new(extent=Cells(1)),
+            ),
             @app.leaf(6, load, box=@layout.Box::new(extent=Cells(1))),
+            @app.leaf(
+              12,
+              @theme.line(width => @theme.head("elapsed", width~)),
+              box=@layout.Box::new(extent=Cells(1)),
+            ),
             @app.leaf(7, clock, box=@layout.Box::new(extent=Cells(3))),
           ],
           box=@layout.Box::new(extent=Frac(1)),
@@ -130,7 +151,18 @@ pub fn Monitor::new() -> Monitor {
       box=@layout.Box::new(extent=Frac(1)),
       gap=1,
     ),
-    @app.leaf(8, cmd, box=@layout.Box::new(extent=Cells(1))),
+    @app.row(
+      14,
+      [
+        @app.leaf(
+          13,
+          @widget.label("› ", style=@theme.identifier),
+          box=@layout.Box::new(extent=Cells(2)),
+        ),
+        @app.leaf(8, cmd, box=@layout.Box::new(extent=Frac(1))),
+      ],
+      box=@layout.Box::new(extent=Cells(1)),
+    ),
     @app.leaf(9, foot, box=@layout.Box::new(extent=Cells(1))),
   ])
   { root, tabs, table, feed, spark, load, clock, cmd, series, tick: 0, }

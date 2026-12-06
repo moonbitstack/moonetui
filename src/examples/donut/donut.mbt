@@ -186,15 +186,56 @@ fn Donut::to_rows(self : Donut, levels : Array[Int32]) -> Array[String] {
 }
 
 ///|
-let ink_style : @style.Style = @style.Style::new(fg=@theme.accent)
+fn shade_style(level : Int32) -> @style.Style {
+  if level <= 2 {
+    @theme.faint_style
+  } else if level <= 5 {
+    @theme.quiet
+  } else if level <= 7 {
+    @style.Style::new(fg=@theme.accent)
+  } else if level <= 9 {
+    @style.Style::new(fg=@theme.cool)
+  } else {
+    @style.Style::new(fg=@theme.ink, bold=true)
+  }
+}
 
 ///|
 impl @widget.Widget for Donut with fn render_line(self, row, size) {
-  if row < 0 || row >= self.rows {
+  let top = if size.height > self.rows {
+    (size.height - self.rows) / 2
+  } else {
+    0
+  }
+  let y = row - top
+  if y < 0 || y >= self.rows {
     return @strip.Strip::blank(size.width, @style.default)
   }
-  let text = if row < self.frame.length() { self.frame[row] } else { "" }
-  @strip.Strip::of(text, ink_style)
+  let left = if size.width > self.cols {
+    (size.width - self.cols) / 2
+  } else {
+    0
+  }
+  let parts : Array[@strip.Strip] = []
+  if left > 0 {
+    parts.push(@strip.Strip::blank(left, @style.default))
+  }
+  for x in 0..<self.cols {
+    let cell = y * self.cols + x
+    let level = if cell < self.levels.length() { self.levels[cell] } else { -1 }
+    if level >= 0 {
+      parts.push(@strip.Strip::of(shades[level], shade_style(level)))
+    } else if cell < self.ghost.length() && self.ghost[cell] > 1 {
+      parts.push(
+        @strip.Strip::of(shades[self.ghost[cell] - 2], @theme.faint_style),
+      )
+    } else {
+      parts.push(@strip.Strip::blank(1, @style.default))
+    }
+  }
+  @strip.Strip::join(parts)
+  .crop(0, size.width)
+  .pad_to(size.width, @style.default)
 }
 
 ///|

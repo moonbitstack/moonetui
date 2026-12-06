@@ -136,3 +136,25 @@ test "offset and scrollbar styles merge like the rest" {
   assert_eq(res.offset_y, 2)
   assert_eq(res.transition, 50)
 }
+
+///|
+test "border_style resolves, merges and colours only the frame" {
+  let base = @style.Style::new(fg=@style.white)
+  let muted = @style.Style::new(fg=@style.bright_black)
+  let accent = @style.Style::new(fg=@style.cyan, bold=true)
+  let merged = @design.Styles::new(border=@design.Round, border_style=muted).merge(
+    @design.Styles::new(border_style=accent),
+  )
+  let res = @design.Resolved::of(merged, base)
+  assert_eq(res.border_style, Some(accent))
+  let decor : @design.Decor = {
+    border: @design.Round,
+    style: base,
+    size: @geom.Size::new(4, 3),
+  }
+  let top = decor.frame_line(@geom.Spacing::all(0), 0, None, edge=muted)
+  assert_eq(top.segs[0].style, muted)
+  let middle = decor.frame_line(@geom.Spacing::all(0), 1, None, edge=muted)
+  assert_eq(middle.segs[0].style, muted)
+  assert_eq(middle.segs[1].style, base)
+}

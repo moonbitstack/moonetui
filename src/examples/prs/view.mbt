@@ -5,7 +5,7 @@
 // card for the one under the cursor, and the repository's own feed at the foot.
 
 ///|
-let frame_style : @style.Style = @style.Style::new(fg=@theme.muted)
+let frame_style : @style.Style = @theme.faint_style
 
 ///|
 let head_style : @style.Style = @style.Style::new(fg=@theme.accent, bold=true)
@@ -251,16 +251,11 @@ impl @widget.Widget for Board with fn render_line(self, row, size) {
     )
   }
   if row == 1 {
-    return @strip.Strip::of(rule(width), frame_style)
+    return @theme.rule(width~)
   }
   if row == height - 1 {
     return @theme.keys(
-      [
-        ("↑↓", "pull request"),
-        ("m", "merge"),
-        ("tab", "checks"),
-        ("q", "quit"),
-      ],
+      [("↑↓", "pr"), ("space", "card"), ("m", "merge"), ("q", "quit")],
       width~,
     )
   }
@@ -299,10 +294,7 @@ impl @widget.Widget for Board with fn render_line(self, row, size) {
   }
   let feed_top = if self.open { card_top + card_h + 1 } else { 3 + list }
   if row == feed_top && row < height - 1 {
-    return @strip.Strip::join([
-      @strip.Strip::of(" ACTIVITY", head_style),
-      @strip.Strip::of("  " + self.note, dim),
-    ]).pad_to(width, @style.Style::new())
+    return @theme.head("activity", count=self.note, width~, active=true)
   }
   if row > feed_top && row < height - 1 {
     let at = row - feed_top - 1
@@ -334,17 +326,27 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(107) => {
           self.shift(-1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(106) => {
           self.shift(1)
           ctx.repaint()
           true
         }
-        Char(32) => {
+        Home => {
+          self.pick = 0
+          ctx.repaint()
+          true
+        }
+        End => {
+          self.pick = self.pulls.length() - 1
+          ctx.repaint()
+          true
+        }
+        Char(32) | Enter | Tab => {
           self.fold()
           ctx.repaint()
           true
@@ -353,6 +355,34 @@ impl @widget.Widget for Board with fn handle(self, ctx, msg) {
           self.merge()
           ctx.repaint()
           true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.shift(-1)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.shift(1)
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 => {
+          let index = m.y - 2
+          if index >= 0 && index < self.pulls.length() {
+            if self.pick == index {
+              self.fold()
+            } else {
+              self.pick = index
+            }
+            ctx.repaint()
+            true
+          } else {
+            false
+          }
         }
         _ => false
       }

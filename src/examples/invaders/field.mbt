@@ -347,7 +347,7 @@ impl @widget.Widget for Field with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Char(32) => {
+        Char(32) | Enter => {
           match self.stage {
             Title => self.start()
             Over => self.start()
@@ -361,12 +361,12 @@ impl @widget.Widget for Field with fn handle(self, ctx, msg) {
           ctx.repaint()
           true
         }
-        Left => {
+        Left | Char(97) | Char(104) => {
           self.steer(-1)
           ctx.repaint()
           true
         }
-        Right => {
+        Right | Char(100) | Char(108) => {
           self.steer(1)
           ctx.repaint()
           true

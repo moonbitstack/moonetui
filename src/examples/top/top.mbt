@@ -9,11 +9,13 @@
 pub struct Monitor {
   mut tick : Int32
   mut held : Bool
+  mut pick : Int32
+  mut sort_by : Int32
 }
 
 ///|
 pub fn Monitor::new() -> Monitor {
-  { tick: 0, held: false, }
+  { tick: 0, held: false, pick: 0, sort_by: 0, }
 }
 
 ///|
@@ -96,6 +98,9 @@ let mem_style : @style.Style = @style.Style::new(fg=@theme.good)
 let swp_style : @style.Style = @style.Style::new(fg=@theme.warn)
 
 ///|
+let net_up_style : @style.Style = @style.Style::new(fg=@theme.cool)
+
+///|
 let net_style : @style.Style = @style.Style::new(fg=@theme.accent_alt)
 
 ///|
@@ -151,23 +156,34 @@ impl @widget.Widget for Monitor with fn render_line(self, row, size) {
     return @theme.rule(width~)
   }
   if row == height - 1 {
-    return @theme.keys([("space", "hold"), ("q", "quit")], width~)
+    return @theme.keys(
+      [("↑↓", "process"), ("s", "sort"), ("space", "hold"), ("q", "quit")],
+      width~,
+    )
   }
   let body = row - 2
+  if body == 0 {
+    return @strip.Strip::join([
+      @theme.head("cores", count="8", width=left_width, active=true),
+      @strip.Strip::blank(2, @style.Style::new()),
+      @theme.head("memory & net", width=right_width, active=true),
+    ]).crop(0, width)
+  }
   // The cores, one bar each, down the left.
-  if body < 8 {
-    let load = core_load(body, self.tick)
+  let core_row = body - 1
+  if core_row < 8 {
+    let load = core_load(core_row, self.tick)
     let left = @strip.Strip::join([
-      @strip.Strip::of(" cpu" + body.to_string() + " ", label_style),
+      @strip.Strip::of(" cpu" + core_row.to_string() + " ", label_style),
       bars(load, left_width - 12, cpu_style),
       @strip.Strip::of(" " + load.to_string() + "%", label_style),
     ])
     // The right side puts memory, swap and the two network charts beside them.
-    let right = match body {
+    let right = match core_row {
       0 =>
         @strip.Strip::join([
           @strip.Strip::of(" mem ", label_style),
-          bars(memory(self.tick), right_width - 8, mem_style),
+          bars(memory(self.tick), right_width - 10, mem_style),
           @strip.Strip::of(
             " " + memory(self.tick).to_string() + "%",
             label_style,
@@ -176,18 +192,18 @@ impl @widget.Widget for Monitor with fn render_line(self, row, size) {
       1 =>
         @strip.Strip::join([
           @strip.Strip::of(" swp ", label_style),
-          bars(swap(self.tick), right_width - 8, swp_style),
+          bars(swap(self.tick), right_width - 10, swp_style),
           @strip.Strip::of(" " + swap(self.tick).to_string() + "%", label_style),
         ])
       2 =>
         @strip.Strip::join([
           @strip.Strip::of(" net up   ", label_style),
-          @strip.Strip::of(self.chart(right_width - 14, 0), net_style),
+          @strip.Strip::of(self.chart(right_width - 12, 0), net_up_style),
         ])
       3 =>
         @strip.Strip::join([
           @strip.Strip::of(" net down ", label_style),
-          @strip.Strip::of(self.chart(right_width - 14, 5), net_style),
+          @strip.Strip::of(self.chart(right_width - 12, 5), net_style),
         ])
       _ => @strip.Strip::blank(right_width, label_style)
     }
@@ -198,10 +214,23 @@ impl @widget.Widget for Monitor with fn render_line(self, row, size) {
     ])
   }
   // The processes: what is busy, how busy, and how much it holds.
-  let table_top = 8
+  let table_top = 10
+  let sort_label = match self.sort_by {
+    0 => "by cpu"
+    1 => "by mem"
+    _ => "by pid"
+  }
+  if body == table_top {
+    return @theme.head(
+      "processes",
+      count="15 · " + sort_label,
+      width~,
+      active=true,
+    )
+  }
   if body == table_top + 1 {
     return @strip.Strip::join([
-      @strip.Strip::of(" pid    name            cpu   mem", label_style),
+      @strip.Strip::of("  pid    name            cpu   mem", label_style),
     ])
   }
   let names : Array[String] = [
@@ -209,21 +238,49 @@ impl @widget.Widget for Monitor with fn render_line(self, row, size) {
     "launchd", "sshd", "dockerd", "containerd", "prometheus", "kworker/0:1", "mds_stores",
     "powerd",
   ]
+  let order : Array[Int32] = Array::makei(names.length(), i => i)
+  order.sort_by((a, b) => {
+    match self.sort_by {
+      0 => core_load(b * 3, self.tick) - core_load(a * 3, self.tick)
+      1 => memory(self.tick) - b * 4 - (memory(self.tick) - a * 4)
+      _ => a - b
+    }
+  })
   let index = body - table_top - 2
   if index >= 0 && index < names.length() {
-    let load = core_load(index * 3, self.tick)
-    let mem = memory(self.tick) - index * 4
-    let style = if load > 70 { hot_style } else { value_style }
+    let proc_id = order[index]
+    let load = core_load(proc_id * 3, self.tick)
+    let mem = memory(self.tick) - proc_id * 4
+    let here = index == self.pick
+    let row_bg = if here { @theme.cursor } else { @style.Style::new() }
+    let style = if here {
+      @theme.cursor
+    } else if load > 70 {
+      hot_style
+    } else {
+      value_style
+    }
+    let name_st = if here { @theme.cursor } else { value_style }
+    let lbl_st = if here { @theme.cursor } else { label_style }
     return @strip.Strip::join([
       @strip.Strip::of(
-        " " + (1200 + index * 17).to_string() + "   ",
-        label_style,
+        if here {
+          "▌"
+        } else {
+          " "
+        },
+        if here {
+          @theme.marker
+        } else {
+          label_style
+        },
       ),
-      @strip.Strip::of(pad(names[index], 15), value_style),
+      @strip.Strip::of(" " + (1200 + proc_id * 17).to_string() + "   ", lbl_st),
+      @strip.Strip::of(pad(names[proc_id], 15), name_st),
       @strip.Strip::of(pad(load.to_string() + "%", 5), style),
-      @strip.Strip::of(pad(mem.to_string() + "%", 5), label_style),
+      @strip.Strip::of(pad(mem.to_string() + "%", 5), lbl_st),
       bars(load, 20, if load > 70 { hot_style } else { cpu_style }),
-    ])
+    ]).pad_to(width, row_bg)
   }
   @strip.Strip::blank(width, @style.default)
 }
@@ -269,6 +326,63 @@ impl @widget.Widget for Monitor with fn handle(self, ctx, msg) {
           self.toggle()
           ctx.repaint()
           true
+        }
+        Char(115) => {
+          self.sort_by = (self.sort_by + 1) % 3
+          ctx.repaint()
+          true
+        }
+        Up | Char(107) => {
+          if self.pick > 0 {
+            self.pick = self.pick - 1
+          }
+          ctx.repaint()
+          true
+        }
+        Down | Char(106) => {
+          if self.pick < 14 {
+            self.pick = self.pick + 1
+          }
+          ctx.repaint()
+          true
+        }
+        Home => {
+          self.pick = 0
+          ctx.repaint()
+          true
+        }
+        End => {
+          self.pick = 14
+          ctx.repaint()
+          true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          if self.pick > 0 {
+            self.pick = self.pick - 1
+          }
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          if self.pick < 14 {
+            self.pick = self.pick + 1
+          }
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 => {
+          let idx = m.y - 14
+          if idx >= 0 && idx < 15 {
+            self.pick = idx
+            ctx.repaint()
+            true
+          } else {
+            false
+          }
         }
         _ => false
       }

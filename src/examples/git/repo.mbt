@@ -232,6 +232,8 @@ fn Repo::row(
       },
       if picked {
         ground
+      } else if current {
+        add_style
       } else {
         @theme.faint_style
       },
@@ -249,12 +251,13 @@ impl @widget.Widget for Repo with fn render_line(self, row, size) {
     return @strip.Strip::blank(width, @style.default)
   }
   if row == 0 {
-    return @theme.band(
-      "moonetui",
-      subject="git",
-      note="main · 3 ahead · clean",
-      width~,
-    )
+    let staged_n = self.staged.iter().filter(s => s).count()
+    let note = if staged_n > 0 {
+      "main · 3 ahead · \{staged_n} staged"
+    } else {
+      "main · 3 ahead · clean"
+    }
+    return @theme.band("moonetui", subject="git", note~, width~)
   }
   if row == 1 {
     return @theme.rule(width~)
@@ -327,23 +330,71 @@ impl @widget.Widget for Repo with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Tab => {
+        Tab | Right | Char(108) => {
           self.next_pane()
           ctx.repaint()
           true
         }
-        Up => {
+        BackTab | Left | Char(104) => {
+          self.focus = (self.focus + 2) % 3
+          ctx.repaint()
+          true
+        }
+        Up | Char(107) => {
           self.shift(-1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(106) => {
           self.shift(1)
           ctx.repaint()
           true
         }
-        Char(32) => {
+        Home => {
+          self.cursor[self.focus] = 0
+          ctx.repaint()
+          true
+        }
+        End => {
+          self.cursor[self.focus] = self.length(self.focus) - 1
+          ctx.repaint()
+          true
+        }
+        Char(32) | Enter => {
           self.toggle()
+          ctx.repaint()
+          true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.shift(-1)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.shift(1)
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 => {
+          let w = ctx.size.width
+          let left = w * 22 / 100
+          let middle = w * 41 / 100
+          let pane = if m.x < left {
+            0
+          } else if m.x < left + 2 + middle {
+            1
+          } else {
+            2
+          }
+          self.focus = pane
+          let idx = m.y - 3
+          if idx >= 0 && idx < self.length(pane) {
+            self.cursor[pane] = idx
+          }
           ctx.repaint()
           true
         }

@@ -6,6 +6,7 @@ import {
   "moonbitstack/moonetui/design",
   "moonbitstack/moonetui/layout",
   "moonbitstack/moonetui/examples/theme",
+  "moonbitstack/moonetui/style",
   "moonbitstack/moonetui/widget",
 }
 

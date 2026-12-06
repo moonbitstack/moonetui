@@ -9,7 +9,7 @@
 const LIST_W : Int32 = 30
 
 ///|
-let frame_style : @style.Style = @style.Style::new(fg=@theme.muted)
+let frame_style : @style.Style = @theme.faint_style
 
 ///|
 let head_style : @style.Style = @style.Style::new(fg=@theme.accent, bold=true)
@@ -209,11 +209,17 @@ impl @widget.Widget for Host with fn render_line(self, row, size) {
     )
   }
   if row == 1 {
-    return @strip.Strip::of(rule(width), frame_style)
+    return @theme.rule(width~)
   }
   if row == height - 1 {
     return @theme.keys(
-      [("↑↓", "box"), ("enter", "open"), ("space", "stop"), ("q", "quit")],
+      [
+        ("↑↓", "box"),
+        ("r", "restart"),
+        ("s", "stop"),
+        ("space", "pause"),
+        ("q", "quit"),
+      ],
       width~,
     )
   }
@@ -350,13 +356,32 @@ impl @widget.Widget for Host with fn handle(self, ctx, msg) {
   match msg {
     Key(key) =>
       match key.code {
-        Up => {
+        Up | Char(107) => {
           self.shift(-1)
           ctx.repaint()
           true
         }
-        Down => {
+        Down | Char(106) => {
           self.shift(1)
+          ctx.repaint()
+          true
+        }
+        Home => {
+          self.pick = 0
+          ctx.repaint()
+          true
+        }
+        End => {
+          self.pick = self.boxes.length() - 1
+          ctx.repaint()
+          true
+        }
+        Enter => {
+          if self.boxes[self.pick].state == Exited {
+            self.restart()
+          } else {
+            self.stop()
+          }
           ctx.repaint()
           true
         }
@@ -374,6 +399,30 @@ impl @widget.Widget for Host with fn handle(self, ctx, msg) {
           self.pause()
           ctx.repaint()
           true
+        }
+        _ => false
+      }
+    Mouse(m) =>
+      match m.kind {
+        ScrollUp => {
+          self.shift(-1)
+          ctx.repaint()
+          true
+        }
+        ScrollDown => {
+          self.shift(1)
+          ctx.repaint()
+          true
+        }
+        Down if m.button == 0 && m.x < LIST_W => {
+          let index = m.y - 3
+          if index >= 0 && index < self.boxes.length() {
+            self.pick = index
+            ctx.repaint()
+            true
+          } else {
+            false
+          }
         }
         _ => false
       }

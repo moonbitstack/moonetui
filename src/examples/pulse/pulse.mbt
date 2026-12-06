@@ -180,51 +180,59 @@ impl @widget.Widget for Pulse with fn render_line(self, row, size) {
   if width < 24 || height < 12 {
     return @strip.Strip::blank(width, @style.default)
   }
-  // The page: one headline, one chart, two gauges, a table, a status line. The
-  // chart is the part that stretches: a window taller than the page adds rows
-  // to the trace, not blank ones under the table.
-  let chart_top = 2
-  let chart_rows = if height - 13 > 5 { height - 13 } else { 5 }
+  // The page: band, rule, headline, chart, two gauges, a table, and key bar.
+  let chart_top = 4
+  let chart_rows = if height - 15 > 4 { height - 15 } else { 4 }
   let gauge_top = chart_top + chart_rows + 1
   let table_top = gauge_top + 3
   if row == 0 {
-    return self.headline()
-  }
-  if row >= chart_top && row < chart_top + chart_rows {
-    return self.chart_row(row - chart_top, chart_rows, width)
-  }
-  if row == gauge_top {
-    return gauge("cpu ", 68, width - 18, good_style)
-  }
-  if row == gauge_top + 1 {
-    return gauge("mem ", 41, width - 18, warn_style)
-  }
-  if row == table_top {
-    return @strip.Strip::join([
-      @strip.Strip::of(" top endpoints", faint),
-      @strip.Strip::of(repeat(" ", width - 40), faint),
-      @strip.Strip::of("reqs   p99  ", faint),
-    ])
-  }
-  if row > table_top && row < table_top + 5 {
-    return self.table_row(row - table_top - 1, width)
-  }
-  if row == height - 1 {
     let state = if self.paused { "held" } else { "live" }
-    return @strip.Strip::join([
-      @strip.Strip::of(
-        " window " +
+    return @theme.band(
+      "moonetui",
+      subject="pulse",
+      note="window " +
         self.samples.length().to_string() +
         "s · top " +
         grouped(self.top()) +
         " · avg " +
         grouped(self.average()) +
         " · " +
-        state +
-        " · space holds · esc quits",
-        faint,
-      ),
-    ])
+        state,
+      width~,
+    )
+  }
+  if row == 1 {
+    return @theme.rule(width~)
+  }
+  if row == 2 {
+    return self.headline().pad_to(width, @style.default)
+  }
+  if row >= chart_top && row < chart_top + chart_rows {
+    return self.chart_row(row - chart_top, chart_rows, width)
+  }
+  if row == gauge_top {
+    return gauge(" cpu", 68, width - 14, good_style).pad_to(
+      width, @style.default,
+    )
+  }
+  if row == gauge_top + 1 {
+    return gauge(" mem", 41, width - 14, warn_style).pad_to(
+      width, @style.default,
+    )
+  }
+  if row == table_top {
+    return @theme.head(
+      "top endpoints",
+      count="reqs · p99",
+      width~,
+      active=true,
+    )
+  }
+  if row > table_top && row < table_top + 6 {
+    return self.table_row(row - table_top - 1, width)
+  }
+  if row == height - 1 {
+    return @theme.keys([("space", "hold"), ("q", "quit")], width~)
   }
   @strip.Strip::blank(width, @style.default)
 }
