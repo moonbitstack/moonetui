@@ -53,6 +53,9 @@ pub fn strips_to_cell_grid(
     }
     for x in 0..<limit {
       let cell = cells[x]
+      if !cell.continuation && cell.text == " " && cell.style == @style.default {
+        continue
+      }
       let width = if cell.continuation {
         0
       } else if @strip.str_cells(cell.text) > 1 {

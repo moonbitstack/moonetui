@@ -98,6 +98,96 @@ fn render_node_line(
 }
 
 ///|
+fn node_style(
+  node : @ui.RenderNode,
+  pal : @ui.Palette,
+  base_style : @style.Style,
+  is_focused : Bool,
+) -> @style.Style {
+  let fg = match node.style.fg {
+    Some(c) => rgba_to_colour(c)
+    None => rgba_to_colour(pal.text)
+  }
+  let bg = match node.style.bg {
+    Some(c) => rgba_to_colour(c)
+    None => base_style.bg
+  }
+  @style.Style::new(
+    fg~,
+    bg~,
+    bold=node.style.bold || is_focused,
+    dim=node.style.dim || node.disabled,
+    reverse=is_focused,
+  )
+}
+
+///|
+fn render_row_node(
+  node : @ui.RenderNode,
+  cols : Int32,
+  pal : @ui.Palette,
+  focused : @ui.NodeId?,
+  hovered : @ui.NodeId?,
+  base_style : @style.Style,
+  rows_out : Array[@strip.Strip],
+  boxes_out : Array[@ui.HitBox],
+) -> Unit {
+  let y = rows_out.length()
+  let segs : Array[@strip.Strip] = []
+  let mut col_x = 0
+  for i in 0..<node.children.length() {
+    if col_x >= cols {
+      break
+    }
+    let child = node.children[i]
+    let is_focused = focused == Some(child.id)
+    let is_hovered = hovered == Some(child.id)
+    let (line, interactive) = render_node_line(
+      child, is_focused, is_hovered, pal,
+    )
+    if line.is_empty() {
+      continue
+    }
+    if i > 0 && col_x > 0 && col_x < cols {
+      segs.push(@strip.Strip::blank(1, base_style))
+      col_x = col_x + 1
+    }
+    let st = node_style(child, pal, base_style, is_focused)
+    let avail = cols - col_x
+    let raw_strip = @strip.Strip::of(line, st)
+    let seg_w = if raw_strip.cell_length() > avail {
+      avail
+    } else {
+      raw_strip.cell_length()
+    }
+    let fitted = raw_strip.crop(0, seg_w)
+    segs.push(fitted)
+    if (interactive || child.focusable) && seg_w > 0 {
+      let rect = @moonmath.Rect::new(
+        @moonmath.Vec2::new(
+          Float::from_double((col_x * 8).to_double()),
+          Float::from_double((y * 16).to_double()),
+        ),
+        @moonmath.Vec2::new(
+          Float::from_double(((col_x + seg_w) * 8).to_double()),
+          Float::from_double(((y + 1) * 16).to_double()),
+        ),
+      )
+      boxes_out.push({
+        id: child.id,
+        bounds: rect,
+        focusable: child.focusable || interactive,
+        disabled: child.disabled,
+      })
+    }
+    col_x = col_x + seg_w
+  }
+  if !segs.is_empty() {
+    rows_out.push(@strip.Strip::join(segs).pad_to(cols, base_style))
+  }
+}
+
+///|
 fn flatten_node(
   node : @ui.RenderNode,
   cols : Int32,
@@ -112,26 +202,28 @@ fn flatten_node(
   if rows_out.length() >= max_rows {
     return
   }
+  match node.kind {
+    @ui.Modal(open=false, ..) => return
+    @ui.Spacer(height~, ..) => {
+      if height >= 16.0 {
+        rows_out.push(@strip.Strip::blank(cols, base_style))
+      }
+      return
+    }
+    @ui.Row => {
+      render_row_node(
+        node, cols, pal, focused, hovered, base_style, rows_out, boxes_out,
+      )
+      return
+    }
+    _ => ()
+  }
   let is_focused = focused == Some(node.id)
   let is_hovered = hovered == Some(node.id)
   let (line, interactive) = render_node_line(node, is_focused, is_hovered, pal)
   if !line.is_empty() {
     let y = rows_out.length()
-    let fg = match node.style.fg {
-      Some(c) => rgba_to_colour(c)
-      None => rgba_to_colour(pal.text)
-    }
-    let bg = match node.style.bg {
-      Some(c) => rgba_to_colour(c)
-      None => base_style.bg
-    }
-    let row_style = @style.Style::new(
-      fg~,
-      bg~,
-      bold=node.style.bold || is_focused,
-      dim=node.style.dim || node.disabled,
-      reverse=is_focused,
-    )
+    let row_style = node_style(node, pal, base_style, is_focused)
     let strip = @strip.Strip::of(line, row_style).pad_to(cols, row_style)
     rows_out.push(strip)
     if interactive || node.focusable {

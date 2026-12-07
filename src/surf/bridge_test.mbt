@@ -176,3 +176,48 @@ test "EtuiEngine drives moonsurf ui Runtime with click, focus, and scheduled the
   assert_eq(runtime.model(), 1)
   assert_eq(frame2.cells.unwrap().get(0, 0).unwrap().glyph, "C")
 }
+
+///|
+test "EtuiEngine lays out Row horizontally, gates Modal, and has zero diff on unchanged 200 frames" {
+  let rt = @ui.Runtime::new(
+    0,
+    fn(model, msg : Int32) { model + msg },
+    fn(model) {
+      @ui.col("root", [
+        @ui.row("bar", [
+          @ui.button("left", "A").on_click_msg(1),
+          @ui.button("right", "B").on_click_msg(10),
+        ]),
+        @ui.modal("dlg", "Hidden", open=model >= 10, children=[
+          @ui.text("msg", "Open"),
+        ]),
+      ])
+    },
+    engine=@surf.EtuiEngine::new(),
+  )
+  let vp = @spec.Viewport::new(320.0, 64.0, cols=40, rows=4)
+  let base_frame = @spec.App::step(rt, @spec.RawInput::new(vp))
+  // First button "  [A]" is 5 cells (40px), gap 1 cell (8px), second button "  [B]" starts at x=48px.
+  let clicked = @spec.App::step(
+    rt,
+    @spec.RawInput::new(vp, events=[
+      @spec.Event::Pointer(
+        kind=@spec.PointerKind::Down,
+        x=56.0,
+        y=8.0,
+        button=Some(@spec.PointerButton::Primary),
+        mods=@spec.Modifiers::none(),
+      ),
+    ]),
+  )
+  assert_eq(rt.model(), 10)
+  assert_eq(
+    clicked.cells.unwrap().diff(base_frame.cells.unwrap()).length() > 0,
+    true,
+  )
+  let prev = clicked.cells.unwrap()
+  for _ in 0..<200 {
+    let f = @spec.App::step(rt, @spec.RawInput::new(vp))
+    assert_eq(prev.diff(f.cells.unwrap()).length(), 0)
+  }
+}
