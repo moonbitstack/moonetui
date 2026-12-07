@@ -1,0 +1,142 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+///|
+test "colour round-trips between moonetui and moonrgba" {
+  assert_eq(@surf.colour_to_rgba(@style.Colour::Default) is None, true)
+  let c = @style.Colour::rgb(0x12, 0x34, 0x56)
+  match @surf.colour_to_rgba(c) {
+    Some(rgba) => assert_eq(@surf.rgba_to_colour(rgba), c)
+    None => fail("expected rgba color")
+  }
+}
+
+///|
+test "strips_to_cell_grid preserves wide glyphs and continuation cells" {
+  let row = @strip.Strip::of(
+    "中a",
+    @style.Style::new(fg=@style.cyan, bold=true),
+  )
+  let grid = @surf.strips_to_cell_grid([row], 4)
+  assert_eq(grid.cols, 4)
+  assert_eq(grid.rows, 1)
+  match grid.get(0, 0) {
+    Some(c) => {
+      assert_eq(c.glyph, "中")
+      assert_eq(c.width, 2)
+      assert_eq(c.style.bold, true)
+    }
+    None => fail("missing cell (0, 0)")
+  }
+  match grid.get(1, 0) {
+    Some(c) => {
+      assert_eq(c.glyph, "")
+      assert_eq(c.width, 0)
+    }
+    None => fail("missing continuation cell (1, 0)")
+  }
+  match grid.get(2, 0) {
+    Some(c) => {
+      assert_eq(c.glyph, "a")
+      assert_eq(c.width, 1)
+    }
+    None => fail("missing cell (2, 0)")
+  }
+}
+
+///|
+test "vt_to_cell_grid and strips_to_frame populate moonsurf frames" {
+  let vt = @vt.Grid::new(4, 2)
+  vt.write("hi")
+  let cg = @surf.vt_to_cell_grid(vt)
+  assert_eq(cg.get(0, 0).unwrap().glyph, "h")
+  assert_eq(cg.get(1, 0).unwrap().glyph, "i")
+  let frame = @surf.strips_to_frame(
+    [@strip.Strip::of("ok", @style.default)],
+    4,
+    title="demo",
+    dark=false,
+  )
+  assert_eq(frame.viewport.theme, @spec.ThemeMode::Light)
+  assert_eq(frame.title, Some("demo"))
+  assert_eq(frame.cells is Some(_), true)
+}
+
+///|
+test "from_moonsurf_event translates key, pointer, wheel, resize, focus, paste" {
+  let shift_tab = @surf.from_moonsurf_event(
+    @spec.Event::KeyDown(
+      key=@spec.Key::Tab,
+      mods=@spec.Modifiers::new(shift=true),
+      repeat=false,
+    ),
+  )
+  assert_eq(
+    shift_tab,
+    Some(
+      @event.Event::Key(
+        @event.Key::with_mods(@event.KeyCode::BackTab, {
+          ctrl: false,
+          alt: false,
+          shift: true,
+        }),
+      ),
+    ),
+  )
+  let click = @surf.from_moonsurf_event(
+    @spec.Event::Pointer(
+      kind=@spec.PointerKind::Down,
+      x=24.0,
+      y=32.0,
+      button=Some(@spec.PointerButton::Secondary),
+      mods=@spec.Modifiers::none(),
+    ),
+  )
+  assert_eq(
+    click,
+    Some(
+      @event.Event::Mouse({
+        kind: @event.MouseKind::Down,
+        button: 2,
+        x: 3,
+        y: 2,
+        mods: @event.none,
+      }),
+    ),
+  )
+  let scroll = @surf.from_moonsurf_event(
+    @spec.Event::Wheel(
+      dx=0.0,
+      dy=-1.0,
+      x=8.0,
+      y=16.0,
+      mods=@spec.Modifiers::none(),
+    ),
+  )
+  assert_eq(
+    scroll,
+    Some(
+      @event.Event::Mouse({
+        kind: @event.MouseKind::ScrollUp,
+        button: 0,
+        x: 1,
+        y: 1,
+        mods: @event.none,
+      }),
+    ),
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(
+      @spec.Event::Resize(@spec.Viewport::new(640.0, 320.0, cols=80, rows=20)),
+    ),
+    Some(@event.Event::Resize(80, 20)),
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(@spec.Event::Focus(true)),
+    Some(@event.Event::FocusIn),
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(@spec.Event::Paste("abc")),
+    Some(@event.Event::Paste("abc")),
+  )
+}

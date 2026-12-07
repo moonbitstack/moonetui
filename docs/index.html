@@ -76,7 +76,7 @@
 
   <div class="stats">
     <div class="stat"><div class="n">4</div><div class="l">backends · wasm, wasm-gc, js, native</div></div>
-    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">tests per backend, all passing</div></div>
+    <div class="stat"><div class="n" data-count="tests">737</div><div class="l">tests per backend, all passing</div></div>
     <div class="stat"><div class="n" data-count="widgets">55</div><div class="l">widgets, from toggles to trees</div></div>
     <div class="stat"><div class="n">0</div><div class="l">dependencies · a single pure core</div></div>
   </div>
@@ -2139,10 +2139,10 @@ priv <span class="kw">struct</span> Swatches {}
   <p class="lead">The same suite on four backends — a regression in one world fails loudly everywhere.</p>
 
   <div class="stats">
-    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">wasm</div></div>
-    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">wasm-gc</div></div>
-    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">js</div></div>
-    <div class="stat"><div class="n" data-count="tests">733</div><div class="l">native</div></div>
+    <div class="stat"><div class="n" data-count="tests">737</div><div class="l">wasm</div></div>
+    <div class="stat"><div class="n" data-count="tests">737</div><div class="l">wasm-gc</div></div>
+    <div class="stat"><div class="n" data-count="tests">737</div><div class="l">js</div></div>
+    <div class="stat"><div class="n" data-count="tests">737</div><div class="l">native</div></div>
   </div>
 
   <h3>Run the suite</h3>
@@ -2175,7 +2175,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
 <!-- generated:api -->
   <div class="api-tools">
     <input class="api-filter" type="search" placeholder="Filter by name, e.g. Button or render" aria-label="Filter the API">
-    <span class="api-count" data-total="1128">1128 entries</span>
+    <span class="api-count" data-total="1135">1135 entries</span>
   </div>
   <div class="api-index">
     <button type="button" data-pkg="api-geom">geom<span>43</span></button>
@@ -2189,6 +2189,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
     <button type="button" data-pkg="api-design">design<span>71</span></button>
     <button type="button" data-pkg="api-widget">widget<span>751</span></button>
     <button type="button" data-pkg="api-app">app<span>60</span></button>
+    <button type="button" data-pkg="api-surf">surf<span>7</span></button>
     <button type="button" data-pkg="api-driver">driver<span>28</span></button>
     <button type="button" data-pkg="api-driver-native">driver/native<span>11</span></button>
     <button type="button" data-pkg="api-driver-node">driver/node<span>10</span></button>
@@ -5438,6 +5439,45 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
       <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> scroll(Int32, Node, box? : <span class="fn">@layout.</span>Box, state? : ScrollState, bar? : <span class="fn">@style.</span>Style, name? : String, classes? : Array[String], styles? : <span class="fn">@design.</span>Styles) -&gt; Node</pre>
     </div>
   </div>
+  <div class="api-pkg" id="api-surf">
+    <h3>surf<small>moonbitstack/moonetui/surf</small></h3>
+    <p></p>
+    <div class="api-item" data-q="surf colour_to_rgba">
+      <h4><span class="api-kind fn">fn</span><code>colour_to_rgba</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> colour_to_rgba(<span class="fn">@style.</span>Colour) -&gt; <span class="fn">@moonrgba.</span>Color?</pre>
+      <p>Convert a <code>moonetui</code> colour to <code>moonrgba.Color</code>, returning <code>None</code> for <code>Default</code>.</p>
+    </div>
+    <div class="api-item" data-q="surf from_moonsurf_event">
+      <h4><span class="api-kind fn">fn</span><code>from_moonsurf_event</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> from_moonsurf_event(<span class="fn">@spec.</span>Event, cell_w? : Double, cell_h? : Double) -&gt; <span class="fn">@event.</span>Event?</pre>
+      <p>Translate a <code>moonsurf</code> input event into a <code>moonetui</code> terminal event.</p>
+    </div>
+    <div class="api-item" data-q="surf rgba_to_colour">
+      <h4><span class="api-kind fn">fn</span><code>rgba_to_colour</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> rgba_to_colour(<span class="fn">@moonrgba.</span>Color) -&gt; <span class="fn">@style.</span>Colour</pre>
+      <p>Convert a <code>moonrgba.Color</code> to an RGB <code>moonetui</code> colour.</p>
+    </div>
+    <div class="api-item" data-q="surf strips_to_cell_grid">
+      <h4><span class="api-kind fn">fn</span><code>strips_to_cell_grid</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> strips_to_cell_grid(Array[<span class="fn">@strip.</span>Strip], Int32) -&gt; <span class="fn">@spec.</span>CellGrid</pre>
+      <p>Convert composed <code>moonetui</code> strip rows into a <code>moonsurf</code> <code>CellGrid</code>.</p>
+    </div>
+    <div class="api-item" data-q="surf strips_to_frame">
+      <h4><span class="api-kind fn">fn</span><code>strips_to_frame</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> strips_to_frame(Array[<span class="fn">@strip.</span>Strip], Int32, title? : String, dark? : Bool) -&gt; <span class="fn">@spec.</span>Frame</pre>
+      <p>Build a <code>moonsurf</code> <code>Frame</code> backed by composed <code>moonetui</code> strips.</p>
+    </div>
+    <div class="api-item" data-q="surf style_to_cell_style">
+      <h4><span class="api-kind fn">fn</span><code>style_to_cell_style</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> style_to_cell_style(<span class="fn">@style.</span>Style) -&gt; <span class="fn">@spec.</span>CellStyle</pre>
+      <p>Convert a <code>moonetui</code> style into a <code>moonsurf</code> <code>CellStyle</code>.</p>
+    </div>
+    <div class="api-item" data-q="surf vt_to_cell_grid">
+      <h4><span class="api-kind fn">fn</span><code>vt_to_cell_grid</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> vt_to_cell_grid(<span class="fn">@vt.</span>Grid) -&gt; <span class="fn">@spec.</span>CellGrid</pre>
+      <p>Convert a virtual terminal <code>vt.Grid</code> into a <code>moonsurf</code> <code>CellGrid</code>.</p>
+    </div>
+  </div>
   <div class="api-pkg" id="api-driver">
     <h3>driver<small>moonbitstack/moonetui/driver</small></h3>
     <p>The seam to a terminal: write, read, raw mode, size, and a clock.</p>
@@ -5545,6 +5585,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
       <pre class="block"><span class="kw">pub</span> <span class="kw">struct</span> NativeTty {
   buffer : FixedArray[Byte]
   scratch : FixedArray[Int32]
+  out : StringBuilder
   <span class="kw">mut</span> started : Bool
   <span class="kw">mut</span> raw : Bool
 }</pre>

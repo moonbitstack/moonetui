@@ -145,3 +145,19 @@ ignore(ui.step())
   is UTF-16 and will disagree with the screen.
 - `Calendar` takes a date from `moondate`; `Calendar::on(year, month, day)` is
   the builder for a caller that has three numbers.
+
+## Bridge to `moonsurf`
+
+`moonetui/surf` converts composed `@strip.Strip` rows or a `@vt.Grid` into a
+`moonsurf` `Frame` / `CellGrid`, and translates `moonsurf` input events back to
+`moonetui` terminal events.
+
+```moonbit
+let row = @strip.Strip::of("ready", @style.default)
+let frame = @surf.strips_to_frame([row], 16, title="app")
+assert_eq(frame.cells is Some(_), true)
+assert_eq(
+  @surf.from_moonsurf_event(@spec.Event::Focus(true)),
+  Some(@event.Event::FocusIn),
+)
+```

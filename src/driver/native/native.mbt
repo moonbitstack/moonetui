@@ -5,6 +5,7 @@
 pub struct NativeTty {
   buffer : FixedArray[Byte]
   scratch : FixedArray[Int32]
+  out : StringBuilder
   mut started : Bool
   mut raw : Bool
 }
@@ -21,6 +22,7 @@ pub fn NativeTty::new(buffer_size~ : Int32 = 4096) -> NativeTty {
       b'\x00',
     ),
     scratch: FixedArray::make(2, 0),
+    out: StringBuilder(),
     started: false,
     raw: false,
   }
@@ -34,6 +36,9 @@ pub impl @driver.Driver for NativeTty with fn start(self) {
 
 ///|
 pub impl @driver.Driver for NativeTty with fn stop(self) {
+  if self.started {
+    flush_out(self.out)
+  }
   self.started = false
   if self.raw && tty_raw(false) != 0 {
     raise @driver.Io("cannot restore the terminal")
@@ -46,6 +51,26 @@ pub impl @driver.Driver for NativeTty with fn write(self, text) {
   if !self.started {
     raise @driver.Io("write before start")
   }
+  if text.length() > 0 {
+    self.out.write_string(text)
+  }
+}
+
+///|
+pub impl @driver.Driver for NativeTty with fn flush(self) {
+  if !self.started {
+    return
+  }
+  flush_out(self.out)
+}
+
+///|
+fn flush_out(out : StringBuilder) -> Unit raise @driver.Refused {
+  let text = out.to_string()
+  if text.length() == 0 {
+    return
+  }
+  out.reset()
   let bytes = @utf8.encode(text[:])
   if bytes.length() == 0 {
     return
@@ -53,11 +78,6 @@ pub impl @driver.Driver for NativeTty with fn write(self, text) {
   if tty_write(bytes, bytes.length()) < 0 {
     raise @driver.Io("cannot write to the terminal")
   }
-}
-
-///|
-pub impl @driver.Driver for NativeTty with fn flush(_self) {
-
 }
 
 ///|

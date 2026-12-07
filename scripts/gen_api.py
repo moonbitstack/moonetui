@@ -27,7 +27,7 @@ SRC = ROOT / "src"
 # Reading order: the cell up to the widgets, then the loop that drives them.
 PACKAGES = [
     "geom", "style", "strip", "layout", "event", "input", "vt", "comp",
-    "design", "widget", "app", "driver", "driver/native", "driver/node",
+    "design", "widget", "app", "surf", "driver", "driver/native", "driver/node",
     "driver/web",
 ]
 
