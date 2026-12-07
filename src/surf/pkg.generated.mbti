@@ -8,6 +8,7 @@ import {
   "moonbitstack/moonetui/vt",
   "moonbitstack/moonrgba",
   "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonsurf/ui",
 }
 
 // Values
@@ -28,6 +29,11 @@ pub fn vt_to_cell_grid(@vt.Grid) -> @spec.CellGrid
 // Errors
 
 // Types and methods
+pub struct EtuiEngine {
+  base_style : @style.Style
+}
+pub fn EtuiEngine::new(base_style? : @style.Style) -> Self
+pub impl @ui.LayoutEngine for EtuiEngine
 
 // Type aliases
 

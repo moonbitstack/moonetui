@@ -140,3 +140,39 @@ test "from_moonsurf_event translates key, pointer, wheel, resize, focus, paste" 
     Some(@event.Event::Paste("abc")),
   )
 }
+
+///|
+test "EtuiEngine drives moonsurf ui Runtime with click, focus, and scheduled theme" {
+  let runtime = @ui.Runtime::new(
+    0,
+    fn(model, msg : Int32) { model + msg },
+    fn(model) {
+      @ui.col("root", [
+        @ui.heading("title", "Count: \{model}"),
+        @ui.button("inc", "Increment").on_click_msg(1),
+      ])
+    },
+    engine=@surf.EtuiEngine::new(),
+    theme=@ui.Theme::default(
+      mode=@spec.ThemeMode::Scheduled(light_hour=7, dark_hour=19),
+    ),
+  )
+  runtime.set_clock_hour(22)
+  let vp = @spec.Viewport::new(320.0, 64.0, cols=40, rows=4)
+  let frame1 = @spec.App::step(runtime, @spec.RawInput::new(vp))
+  assert_eq(frame1.cells is Some(_), true)
+  let frame2 = @spec.App::step(
+    runtime,
+    @spec.RawInput::new(vp, events=[
+      @spec.Event::Pointer(
+        kind=@spec.PointerKind::Down,
+        x=16.0,
+        y=20.0,
+        button=Some(@spec.PointerButton::Primary),
+        mods=@spec.Modifiers::none(),
+      ),
+    ]),
+  )
+  assert_eq(runtime.model(), 1)
+  assert_eq(frame2.cells.unwrap().get(0, 0).unwrap().glyph, "C")
+}

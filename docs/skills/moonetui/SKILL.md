@@ -160,4 +160,13 @@ assert_eq(
   @surf.from_moonsurf_event(@spec.Event::Focus(true)),
   Some(@event.Event::FocusIn),
 )
+let engine = @surf.EtuiEngine::new()
+let vp = @spec.Viewport::new(160.0, 32.0, cols=20, rows=2)
+let rt = @ui.Runtime::new(
+  0,
+  fn(m, msg : Int) { m + msg },
+  fn(_) { @ui.button("ok", "OK").on_click_msg(1) },
+  engine~,
+)
+assert_eq(@spec.App::step(rt, @spec.RawInput::new(vp)).cells is Some(_), true)
 ```

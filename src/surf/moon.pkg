@@ -4,6 +4,8 @@ import {
   "moonbitstack/moonetui/strip",
   "moonbitstack/moonetui/style",
   "moonbitstack/moonetui/vt",
+  "moonbitstack/moonmath",
   "moonbitstack/moonrgba",
   "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonsurf/ui",
 }
