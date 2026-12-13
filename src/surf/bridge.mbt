@@ -243,8 +243,28 @@ pub fn from_moonsurf_event(
     @spec.Event::Resize(vp) => Some(@event.Event::Resize(vp.cols, vp.rows))
     @spec.Event::Focus(true) => Some(@event.Event::FocusIn)
     @spec.Event::Focus(false) => Some(@event.Event::FocusOut)
-    @spec.Event::Paste(s) => Some(@event.Event::Paste(s))
-    @spec.Event::KeyUp(_)
+    @spec.Event::Paste(s) | @spec.Event::ImeCommit(s) =>
+      Some(@event.Event::Paste(s))
+    @spec.Event::Touch(kind~, x~, y~, mods~, ..) => {
+      let mk = match kind {
+        @spec.PointerKind::Down => @event.MouseKind::Down
+        @spec.PointerKind::Up => @event.MouseKind::Up
+        @spec.PointerKind::Move => @event.MouseKind::Move
+        @spec.PointerKind::Cancel => return None
+      }
+      Some(
+        @event.Event::Mouse({
+          kind: mk,
+          button: 0,
+          x: to_cell_coord(x, cell_w),
+          y: to_cell_coord(y, cell_h),
+          mods: to_mods(mods),
+        }),
+      )
+    }
+    @spec.Event::ImePreedit(..)
+    | @spec.Event::FileDrop(..)
+    | @spec.Event::KeyUp(_)
     | @spec.Event::ThemeChanged(_)
     | @spec.Event::CloseRequested
     | @spec.Event::Tick(_) => None

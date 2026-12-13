@@ -90,7 +90,8 @@ fn render_node_line(
     | @ui.Scroll
     | @ui.Split(..)
     | @ui.Image(..)
-    | @ui.Spacer(..) => {
+    | @ui.Spacer(..)
+    | @ui.Custom(_) => {
       ignore(pal)
       ("", false)
     }
@@ -188,6 +189,17 @@ fn render_row_node(
 }
 
 ///|
+
+///|
+priv struct CustomDraw {
+  widget : &@ui.Widget
+  row : Int32
+  height : Int32
+  focused : Bool
+  hovered : Bool
+}
+
+///|
 fn flatten_node(
   node : @ui.RenderNode,
   cols : Int32,
@@ -198,6 +210,8 @@ fn flatten_node(
   base_style : @style.Style,
   rows_out : Array[@strip.Strip],
   boxes_out : Array[@ui.HitBox],
+  custom_out : Array[CustomDraw],
+  sem_out : Array[@spec.SemanticNode],
 ) -> Unit {
   if rows_out.length() >= max_rows {
     return
@@ -214,6 +228,51 @@ fn flatten_node(
       render_row_node(
         node, cols, pal, focused, hovered, base_style, rows_out, boxes_out,
       )
+      return
+    }
+    @ui.Custom(w) => {
+      let is_focused = focused == Some(node.id)
+      let is_hovered = hovered == Some(node.id)
+      let (_, ch) = w.measure((cols * 8).to_double())
+      let raw_rows = (ch / 16.0).ceil().to_int()
+      let avail_rows = max_rows - rows_out.length()
+      let row_h = if raw_rows < 1 {
+        1
+      } else if raw_rows > avail_rows {
+        avail_rows
+      } else {
+        raw_rows
+      }
+      let start_row = rows_out.length()
+      for _ in 0..<row_h {
+        rows_out.push(@strip.Strip::blank(cols, base_style))
+      }
+      let rect = @moonmath.Rect::new(
+        @moonmath.Vec2::new(
+          Float::from_double(0.0),
+          Float::from_double((start_row * 16).to_double()),
+        ),
+        @moonmath.Vec2::new(
+          Float::from_double((cols * 8).to_double()),
+          Float::from_double(((start_row + row_h) * 16).to_double()),
+        ),
+      )
+      if node.focusable {
+        boxes_out.push({
+          id: node.id,
+          bounds: rect,
+          focusable: node.focusable,
+          disabled: node.disabled,
+        })
+      }
+      custom_out.push({
+        widget: w,
+        row: start_row,
+        height: row_h,
+        focused: is_focused,
+        hovered: is_hovered,
+      })
+      sem_out.push(w.semantic(node.id, rect, is_focused, is_hovered))
       return
     }
     _ => ()
@@ -248,6 +307,7 @@ fn flatten_node(
   for child in node.children {
     flatten_node(
       child, cols, max_rows, pal, focused, hovered, base_style, rows_out, boxes_out,
+      custom_out, sem_out,
     )
   }
 }
@@ -265,6 +325,8 @@ pub impl @ui.LayoutEngine for EtuiEngine with fn render(
   let max_rows = if vp.rows > 0 { vp.rows } else { 24 }
   let rows_out : Array[@strip.Strip] = []
   let boxes_out : Array[@ui.HitBox] = []
+  let custom_out : Array[CustomDraw] = []
+  let sem_out : Array[@spec.SemanticNode] = []
   flatten_node(
     root,
     cols,
@@ -275,8 +337,27 @@ pub impl @ui.LayoutEngine for EtuiEngine with fn render(
     self.base_style,
     rows_out,
     boxes_out,
+    custom_out,
+    sem_out,
   )
   let cell_grid = strips_to_cell_grid(rows_out, cols)
-  let frame = @spec.Frame::new(vp, background=pal.bg, cells=Some(cell_grid))
+  for item in custom_out {
+    item.widget.draw_cells(
+      cell_grid,
+      0,
+      item.row,
+      cols,
+      item.height,
+      pal,
+      item.focused,
+      item.hovered,
+    )
+  }
+  let frame = @spec.Frame::new(
+    vp,
+    background=pal.bg,
+    semantic=sem_out,
+    cells=Some(cell_grid),
+  )
   (frame, boxes_out)
 }

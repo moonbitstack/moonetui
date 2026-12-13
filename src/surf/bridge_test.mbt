@@ -221,3 +221,127 @@ test "EtuiEngine lays out Row horizontally, gates Modal, and has zero diff on un
     assert_eq(prev.diff(f.cells.unwrap()).length(), 0)
   }
 }
+
+///|
+priv struct TestCellWidget {
+  glyph : String
+}
+
+///|
+impl @ui.Widget for TestCellWidget with fn widget_name(_self) {
+  "test-cell-widget"
+}
+
+///|
+impl @ui.Widget for TestCellWidget with fn measure(_self, _avail) {
+  (80.0, 16.0)
+}
+
+///|
+impl @ui.Widget for TestCellWidget with fn draw_pixel(
+  _self,
+  _rect,
+  _pal,
+  _focused,
+  _hovered,
+) {
+  []
+}
+
+///|
+impl @ui.Widget for TestCellWidget with fn draw_cells(
+  self,
+  grid,
+  x,
+  y,
+  _w,
+  _h,
+  pal,
+  _focused,
+  _hovered,
+) {
+  grid.put_str(
+    x,
+    y,
+    self.glyph,
+    style=@spec.CellStyle::new(fg=Some(pal.accent)),
+  )
+}
+
+///|
+impl @ui.Widget for TestCellWidget with fn semantic(
+  self,
+  id,
+  rect,
+  focused,
+  _hovered,
+) {
+  @spec.SemanticNode::new(
+    id.value(),
+    @spec.Role::Custom("test-cell-widget"),
+    rect,
+    label=self.glyph,
+    focused~,
+  )
+}
+
+///|
+test "EtuiEngine renders Custom(&Widget) into CellGrid and semantic" {
+  let rt = @ui.Runtime::new(
+    0,
+    fn(model, _msg : Int32) { model },
+    fn(_model) {
+      @ui.custom("cw", TestCellWidget::{ glyph: "OK", }, focusable=true)
+    },
+    engine=@surf.EtuiEngine::new(),
+  )
+  let vp = @spec.Viewport::new(320.0, 64.0, cols=40, rows=4)
+  let frame = @spec.App::step(rt, @spec.RawInput::new(vp))
+  let grid = frame.cells.unwrap()
+  assert_eq(grid.get(0, 0).unwrap().glyph, "O")
+  assert_eq(grid.get(1, 0).unwrap().glyph, "K")
+  assert_eq(frame.semantic.length(), 1)
+  assert_eq(frame.semantic[0].label, "OK")
+  assert_eq(frame.semantic[0].role, @spec.Role::Custom("test-cell-widget"))
+}
+
+///|
+test "from_moonsurf_event maps Touch and ImeCommit" {
+  assert_eq(
+    @surf.from_moonsurf_event(
+      @spec.Event::Touch(
+        id=0,
+        kind=@spec.PointerKind::Down,
+        x=16.0,
+        y=32.0,
+        pressure=1.0,
+        mods=@spec.Modifiers::none(),
+      ),
+    ),
+    Some(
+      @event.Event::Mouse({
+        kind: @event.MouseKind::Down,
+        button: 0,
+        x: 2,
+        y: 2,
+        mods: @event.none,
+      }),
+    ),
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(@spec.Event::ImeCommit("中文")),
+    Some(@event.Event::Paste("中文")),
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(
+      @spec.Event::ImePreedit(text="zh", cursor_start=0, cursor_end=2),
+    ),
+    None,
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(
+      @spec.Event::FileDrop(paths=["x.txt"], x=0.0, y=0.0),
+    ),
+    None,
+  )
+}
