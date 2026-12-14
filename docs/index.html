@@ -31,7 +31,7 @@
       <path class="prompt" d="M15 30L25 38.5L15 47"/>
       <path class="cursor" d="M31.5 46.5H46"/>
     </svg>
-    <span><b>moonetui</b><small>v<span data-fill="version">0.4.7</span> · MoonBit</small></span>
+    <span><b>moonetui</b><small>v<span data-fill="version">0.5.0</span> · MoonBit</small></span>
   </a>
   <nav>
     <a href="#/" class="active"><span class="k">⌂</span>Home</a>
@@ -56,7 +56,7 @@
 <!-- ============================= HOME ============================= -->
 <section class="page" id="page-home">
   <div class="hero">
-    <div class="eyebrow"><span class="dot"></span><span data-fill="version">0.4.7</span> · four backends · <span data-count="widgets">55</span> widgets</div>
+    <div class="eyebrow"><span class="dot"></span><span data-fill="version">0.5.0</span> · four backends · <span data-count="widgets">55</span> widgets</div>
     <h1>Interfaces for the terminal,<br><span class="grad">down to the serial line.</span></h1>
     <p class="tag">moonetui is a terminal UI toolkit for <a href="https://www.moonbitlang.com/">MoonBit</a> — a synchronous, portable core with a cell buffer, a differential ANSI renderer, a CSS-like design system, and widgets that run the same on wasm, on Node, in the browser — and on a plain UART.</p>
     <div class="cta">
@@ -76,7 +76,7 @@
 
   <div class="stats">
     <div class="stat"><div class="n">4</div><div class="l">backends · wasm, wasm-gc, js, native</div></div>
-    <div class="stat"><div class="n" data-count="tests">741</div><div class="l">tests per backend, all passing</div></div>
+    <div class="stat"><div class="n" data-count="tests">742</div><div class="l">tests per backend, all passing</div></div>
     <div class="stat"><div class="n" data-count="widgets">55</div><div class="l">widgets, from toggles to trees</div></div>
     <div class="stat"><div class="n">0</div><div class="l">dependencies · a single pure core</div></div>
   </div>
@@ -2139,10 +2139,10 @@ priv <span class="kw">struct</span> Swatches {}
   <p class="lead">The same suite on four backends — a regression in one world fails loudly everywhere.</p>
 
   <div class="stats">
-    <div class="stat"><div class="n" data-count="tests">741</div><div class="l">wasm</div></div>
-    <div class="stat"><div class="n" data-count="tests">741</div><div class="l">wasm-gc</div></div>
-    <div class="stat"><div class="n" data-count="tests">741</div><div class="l">js</div></div>
-    <div class="stat"><div class="n" data-count="tests">741</div><div class="l">native</div></div>
+    <div class="stat"><div class="n" data-count="tests">742</div><div class="l">wasm</div></div>
+    <div class="stat"><div class="n" data-count="tests">742</div><div class="l">wasm-gc</div></div>
+    <div class="stat"><div class="n" data-count="tests">742</div><div class="l">js</div></div>
+    <div class="stat"><div class="n" data-count="tests">742</div><div class="l">native</div></div>
   </div>
 
   <h3>Run the suite</h3>
@@ -2175,11 +2175,11 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
 <!-- generated:api -->
   <div class="api-tools">
     <input class="api-filter" type="search" placeholder="Filter by name, e.g. Button or render" aria-label="Filter the API">
-    <span class="api-count" data-total="1137">1137 entries</span>
+    <span class="api-count" data-total="1139">1139 entries</span>
   </div>
   <div class="api-index">
     <button type="button" data-pkg="api-geom">geom<span>43</span></button>
-    <button type="button" data-pkg="api-style">style<span>42</span></button>
+    <button type="button" data-pkg="api-style">style<span>44</span></button>
     <button type="button" data-pkg="api-strip">strip<span>24</span></button>
     <button type="button" data-pkg="api-layout">layout<span>26</span></button>
     <button type="button" data-pkg="api-event">event<span>12</span></button>
@@ -2312,11 +2312,13 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
 }</pre>
       <div class="api-methods">
         <div class="api-method" data-q="blend"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::blend(Self, Self, Int32) -&gt; Self</pre></div>
+        <div class="api-method" data-q="from_rgba"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::from_rgba(<span class="fn">@moonrgba.</span>Color) -&gt; Self</pre><p>Convert a <code>@moonrgba.Color</code> into an RGB terminal <code>Colour</code>.</p></div>
         <div class="api-method" data-q="parse"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::parse(String) -&gt; Self?</pre></div>
         <div class="api-method" data-q="rgb"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::rgb(Int32, Int32, Int32) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi16"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_ansi16(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi256"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_ansi256(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_rgb"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_rgb(Self) -&gt; (Int32, Int32, Int32)?</pre></div>
+        <div class="api-method" data-q="to_rgba"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_rgba(Self) -&gt; <span class="fn">@moonrgba.</span>Color?</pre><p>Convert a <code>Colour</code> into <code>@moonrgba.Color</code>, returning <code>None</code> for <code>Default</code>.</p></div>
       </div>
     </div>
     <div class="api-item" data-q="style palette">

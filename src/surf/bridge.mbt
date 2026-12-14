@@ -25,8 +25,8 @@ pub fn rgba_to_colour(c : @moonrgba.Color) -> @style.Colour {
 /// Convert a `moonetui` style into a `moonsurf` `CellStyle`.
 pub fn style_to_cell_style(s : @style.Style) -> @spec.CellStyle {
   @spec.CellStyle::new(
-    fg=colour_to_rgba(s.fg),
-    bg=colour_to_rgba(s.bg),
+    fg?=colour_to_rgba(s.fg),
+    bg?=colour_to_rgba(s.bg),
     bold=s.attrs.bold,
     dim=s.attrs.dim,
     italic=s.attrs.italic,
@@ -124,7 +124,7 @@ pub fn strips_to_frame(
     rows=row_count,
     theme~,
   )
-  @spec.Frame::new(vp, title~, cells=Some(strips_to_cell_grid(rows, safe_cols)))
+  @spec.Frame::new(vp, title?, cells=strips_to_cell_grid(rows, safe_cols))
 }
 
 ///|

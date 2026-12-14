@@ -260,12 +260,7 @@ impl @ui.Widget for TestCellWidget with fn draw_cells(
   _focused,
   _hovered,
 ) {
-  grid.put_str(
-    x,
-    y,
-    self.glyph,
-    style=@spec.CellStyle::new(fg=Some(pal.accent)),
-  )
+  grid.put_str(x, y, self.glyph, style=@spec.CellStyle::new(fg=pal.accent))
 }
 
 ///|

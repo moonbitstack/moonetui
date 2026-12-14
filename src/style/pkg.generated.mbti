@@ -3,6 +3,7 @@ package "moonbitstack/moonetui/style"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonrgba",
 }
 
 // Values
@@ -79,6 +80,7 @@ pub(all) enum Colour {
 }
 pub fn Colour::blend(Self, Self, Int32) -> Self
 pub fn Colour::equal(Self, Self) -> Bool
+pub fn Colour::from_rgba(@moonrgba.Color) -> Self
 pub fn Colour::not_equal(Self, Self) -> Bool
 pub fn Colour::parse(String) -> Self?
 pub fn Colour::rgb(Int32, Int32, Int32) -> Self
@@ -86,6 +88,7 @@ pub fn Colour::to_ansi16(Self) -> Self
 pub fn Colour::to_ansi256(Self) -> Self
 pub fn Colour::to_repr(Self) -> @debug.Repr
 pub fn Colour::to_rgb(Self) -> (Int32, Int32, Int32)?
+pub fn Colour::to_rgba(Self) -> @moonrgba.Color?
 
 pub(all) struct Palette {
   named : Array[(Int32, Int32, Int32)]

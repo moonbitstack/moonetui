@@ -1,6 +1,6 @@
 name = "moonbitstack/moonetui"
 
-version = "0.4.7"
+version = "0.5.0"
 
 readme = "README.md"
 
@@ -47,9 +47,9 @@ description = "A terminal UI toolkit for MoonBit: cell buffer, differential ANSI
 source = "src"
 
 import {
-  "moonbitstack/moondate@0.2.2",
-  "moonbitstack/moonsurf@0.0.3",
-  "moonbitstack/moonmath@0.3.0",
+  "moonbitstack/moondate@0.2.3",
+  "moonbitstack/moonsurf@0.1.1",
+  "moonbitstack/moonmath@0.4.0",
   "moonbitstack/moonucd@0.2.2",
-  "moonbitstack/moonrgba@0.2.2",
+  "moonbitstack/moonrgba@0.2.3",
 }

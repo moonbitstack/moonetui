@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonetui/laws"
+
+// Values
+pub fn clamp_cell_coord(Int32, Int32) -> Int32
+
+pub fn safe_terminal_dim(Int32) -> Int32
+
+pub fn scroll_view_offset(Int32, Int32) -> Int32
+
+pub fn wrap_focus_index(Int32, Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

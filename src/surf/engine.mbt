@@ -357,7 +357,7 @@ pub impl @ui.LayoutEngine for EtuiEngine with fn render(
     vp,
     background=pal.bg,
     semantic=sem_out,
-    cells=Some(cell_grid),
+    cells=cell_grid,
   )
   (frame, boxes_out)
 }
