@@ -11,6 +11,7 @@ import {
   "moonbitstack/moonetui/strip",
   "moonbitstack/moonetui/style",
   "moonbitstack/moonetui/widget",
+  "moonbitstack/mooni18n",
 }
 
 // The frame tests read a screen back from the escape stream the app writes,

@@ -13,6 +13,7 @@ import {
   "moonbitstack/moonetui/strip",
   "moonbitstack/moonetui/style",
   "moonbitstack/moonetui/widget",
+  "moonbitstack/mooni18n/spec",
 }
 
 // Values
@@ -114,6 +115,19 @@ pub fn[D : @driver.Driver] App::start(Self[D]) -> Unit raise
 pub fn[D : @driver.Driver] App::step(Self[D]) -> Bool raise
 pub fn[D : @driver.Driver] App::stop(Self[D]) -> Unit raise
 pub fn[D] App::swap_root(Self[D], Node) -> Unit
+
+pub struct I18n {
+  catalog : &@spec.Catalog
+  mut locale : @spec.Locale
+  supported : Array[@spec.Locale]
+  fallback : @spec.Locale
+}
+pub fn I18n::locale(Self) -> @spec.Locale
+pub fn I18n::negotiate(Self, String) -> @spec.Locale
+pub fn I18n::new(&@spec.Catalog, Array[@spec.Locale], @spec.Locale) -> Self
+pub fn I18n::plural(Self, String, Int32, args? : Map[String, String]) -> String
+pub fn I18n::set_locale(Self, @spec.Locale) -> Unit
+pub fn I18n::t(Self, String, args? : Map[String, String], count? : Int32?) -> String
 
 pub enum Node {
   Leaf(id~ : Int32, widget~ : &@widget.Widget, box~ : @layout.Box, name~ : String, classes~ : Array[String], styles~ : @design.Styles)
