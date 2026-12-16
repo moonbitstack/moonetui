@@ -249,6 +249,10 @@ and not asserted, as is the column count of a string holding a spacing mark,
 whose cell this library draws inside the cluster and wcwidth counts on its own.
 The boundaries of those strings are still held to.
 
+## Conformance
+
+Layout and terminal invariants are formally proved via `moon prove src/laws` alongside single-mutation fault injection (`scripts/check_mutations.py`) in the parallel `conformance` CI job.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
