@@ -69,7 +69,7 @@ pub fn Theme::panel_head(
   count~ : String = "",
   width~ : Int32,
   active~ : Bool = false,
-  tone~ : @style.Colour? = None,
+  tone? : @style.Colour,
 ) -> @strip.Strip {
   let loud = match tone {
     Some(colour) => @style.Style::new(fg=colour, bold=true)

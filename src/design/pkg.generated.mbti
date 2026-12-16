@@ -267,7 +267,7 @@ pub fn Theme::marker(Self) -> @style.Style
 pub fn Theme::new(name? : String, primary? : @style.Colour, secondary? : @style.Colour, accent? : @style.Colour, surface? : @style.Colour, panel? : @style.Colour, text? : @style.Colour, muted? : @style.Colour, faint? : @style.Colour, success? : @style.Colour, warning? : @style.Colour, error? : @style.Colour, border? : @style.Colour) -> Self
 pub fn Theme::not_equal(Self, Self) -> Bool
 pub fn Theme::of(String) -> Self?
-pub fn Theme::panel_head(Self, String, count? : String, width~ : Int32, active? : Bool, tone? : @style.Colour?) -> @strip.Strip
+pub fn Theme::panel_head(Self, String, count? : String, width~ : Int32, active? : Bool, tone? : @style.Colour) -> @strip.Strip
 pub fn Theme::quiet(Self) -> @style.Style
 pub fn Theme::rule(Self, width~ : Int32) -> @strip.Strip
 pub fn Theme::set(Self, Role, @style.Colour) -> Self

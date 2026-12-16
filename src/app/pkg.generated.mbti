@@ -127,7 +127,7 @@ pub fn I18n::negotiate(Self, String) -> @spec.Locale
 pub fn I18n::new(&@spec.Catalog, Array[@spec.Locale], @spec.Locale) -> Self
 pub fn I18n::plural(Self, String, Int32, args? : Map[String, String]) -> String
 pub fn I18n::set_locale(Self, @spec.Locale) -> Unit
-pub fn I18n::t(Self, String, args? : Map[String, String], count? : Int32?) -> String
+pub fn I18n::t(Self, String, args? : Map[String, String], count? : Int32) -> String
 
 pub enum Node {
   Leaf(id~ : Int32, widget~ : &@widget.Widget, box~ : @layout.Box, name~ : String, classes~ : Array[String], styles~ : @design.Styles)

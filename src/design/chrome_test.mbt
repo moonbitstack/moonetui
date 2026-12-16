@@ -94,7 +94,7 @@ test "a panel head runs a rule to the edge and marks the panel with the keys" {
     "confirm",
     width=20,
     active=true,
-    tone=Some(look.colour(@design.Error)),
+    tone=look.colour(@design.Error),
   )
   assert_eq(alarm.segs[0].style.fg, look.colour(@design.Error))
 }

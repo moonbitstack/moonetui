@@ -39,7 +39,7 @@ pub fn footer(Array[(String, String)]) -> @widget.Footer
 
 pub let good : @style.Colour
 
-pub fn head(String, count? : String, width~ : Int32, active? : Bool, tone? : @style.Colour?) -> @strip.Strip
+pub fn head(String, count? : String, width~ : Int32, active? : Bool, tone? : @style.Colour) -> @strip.Strip
 
 pub fn header(String, note? : String) -> @widget.Header
 

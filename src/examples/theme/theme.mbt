@@ -177,9 +177,9 @@ pub fn head(
   count~ : String = "",
   width~ : Int32,
   active~ : Bool = false,
-  tone~ : @style.Colour? = None,
+  tone? : @style.Colour,
 ) -> @strip.Strip {
-  look.panel_head(name, count~, width~, active~, tone~)
+  look.panel_head(name, count~, width~, active~, tone?)
 }
 
 ///|

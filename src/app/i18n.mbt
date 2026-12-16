@@ -87,7 +87,7 @@ pub fn I18n::t(
   self : I18n,
   key : String,
   args~ : Map[String, String] = Map([]),
-  count~ : Int32? = None,
+  count? : Int32,
 ) -> String {
   let tpl = resolve_entry(self.catalog, self.locale, self.fallback, key, count)
   let merged : Map[String, String] = Map([])
@@ -98,7 +98,7 @@ pub fn I18n::t(
     Some(n) => if !merged.contains("count") { merged["count"] = n.to_string() }
     None => ()
   }
-  @mooni18n.format_icu(self.locale, tpl, merged, count~)
+  @mooni18n.format_icu(self.locale, tpl, merged, count?)
 }
 
 ///|
@@ -109,5 +109,5 @@ pub fn I18n::plural(
   count : Int32,
   args~ : Map[String, String] = Map([]),
 ) -> String {
-  self.t(key, args~, count=Some(count))
+  self.t(key, args~, count~)
 }
