@@ -1,0 +1,8 @@
+midsceneVersion: 1.17.7
+cacheId: moonetui-site
+caches:
+  - type: locate
+    prompt: the "Widgets" link in the sidebar
+    cache:
+      xpaths:
+        - /html/body/div[1]/aside[1]/nav[1]/a[normalize-space()="◧Widgets"]
