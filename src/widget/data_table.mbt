@@ -269,7 +269,7 @@ pub fn DataTable::cursor_col(self : DataTable) -> Int32 {
 pub fn DataTable::move_cursor(
   self : DataTable,
   row~ : Int32,
-  col~ : Int32,
+  column~ : Int32,
 ) -> Unit {
   let rows = self.rows.length()
   if rows > 0 {
@@ -283,12 +283,12 @@ pub fn DataTable::move_cursor(
   }
   let cols = self.columns.length()
   if cols > 0 {
-    if col > cols - 1 {
+    if column > cols - 1 {
       self.cursor_col = cols - 1
-    } else if col < 0 {
+    } else if column < 0 {
       self.cursor_col = 0
     } else {
-      self.cursor_col = col
+      self.cursor_col = column
     }
   }
   self.hover_row = -1
@@ -548,7 +548,7 @@ fn DataTable::emit_highlight(self : DataTable, ctx : Ctx) -> Unit {
   match self.cursor_type {
     Cell =>
       ctx.emit(
-        CellHighlighted(id=ctx.id, row=self.cursor_row, col=self.cursor_col),
+        CellHighlighted(id=ctx.id, row=self.cursor_row, column=self.cursor_col),
       )
     Row => ctx.emit(Highlighted(id=ctx.id, index=self.cursor_row))
     Column => ctx.emit(Highlighted(id=ctx.id, index=self.cursor_col))
@@ -564,7 +564,7 @@ fn DataTable::emit_selected(self : DataTable, ctx : Ctx) -> Unit {
   match self.cursor_type {
     Cell =>
       ctx.emit(
-        CellSelected(id=ctx.id, row=self.cursor_row, col=self.cursor_col),
+        CellSelected(id=ctx.id, row=self.cursor_row, column=self.cursor_col),
       )
     Row => ctx.emit(Selected(id=ctx.id, index=self.cursor_row))
     Column => ctx.emit(Selected(id=ctx.id, index=self.cursor_col))
@@ -822,7 +822,7 @@ pub impl Widget for DataTable with fn handle(self, ctx, msg) {
             self.hover_col = col
             if row >= 0 && self.cursor_type != None {
               match self.cursor_type {
-                Cell => ctx.emit(CellHighlighted(id=ctx.id, row~, col~))
+                Cell => ctx.emit(CellHighlighted(id=ctx.id, row~, column=col))
                 Row => ctx.emit(Highlighted(id=ctx.id, index=row))
                 Column => ctx.emit(Highlighted(id=ctx.id, index=col))
                 None => ()
@@ -837,7 +837,7 @@ pub impl Widget for DataTable with fn handle(self, ctx, msg) {
           let row = self.row_at(m.y)
           let col = self.col_at(m.x)
           if row == -1 && self.show_header && col >= 0 {
-            ctx.emit(HeaderSelected(id=ctx.id, col~))
+            ctx.emit(HeaderSelected(id=ctx.id, column=col))
             return true
           }
           if col == -1 && row >= 0 {

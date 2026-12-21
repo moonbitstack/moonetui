@@ -451,7 +451,7 @@ pub fn DataTable::focusable(Self) -> Bool
 pub fn DataTable::handle(Self, Ctx, Msg) -> Bool
 pub fn DataTable::hint(Self, @geom.Size) -> @geom.Size
 pub fn DataTable::line_count(Self) -> Int32
-pub fn DataTable::move_cursor(Self, row~ : Int32, col~ : Int32) -> Unit
+pub fn DataTable::move_cursor(Self, row~ : Int32, column~ : Int32) -> Unit
 pub fn DataTable::new(show_header? : Bool, show_row_labels? : Bool, zebra? : Bool, cursor_type? : CursorType, cell_padding? : Int32, header_style? : @style.Style, cursor_style? : @style.Style, hover_style? : @style.Style, odd_style? : @style.Style, even_style? : @style.Style, label_style? : @style.Style, style? : @style.Style) -> Self
 pub fn DataTable::not_equal(Self, Self) -> Bool
 pub fn DataTable::render_line(Self, Int32, @geom.Size) -> @strip.Strip
@@ -1117,9 +1117,9 @@ pub(all) enum Out {
   Toggled(id~ : Int32, on~ : Bool)
   Highlighted(id~ : Int32, index~ : Int32)
   ToggledAt(id~ : Int32, index~ : Int32, on~ : Bool)
-  CellHighlighted(id~ : Int32, row~ : Int32, col~ : Int32)
-  CellSelected(id~ : Int32, row~ : Int32, col~ : Int32)
-  HeaderSelected(id~ : Int32, col~ : Int32)
+  CellHighlighted(id~ : Int32, row~ : Int32, column~ : Int32)
+  CellSelected(id~ : Int32, row~ : Int32, column~ : Int32)
+  HeaderSelected(id~ : Int32, column~ : Int32)
   Dismissed(id~ : Int32)
   Quit
 }

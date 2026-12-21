@@ -542,7 +542,11 @@ pub impl Widget for StatefulTable with fn handle(self, ctx, msg) {
       if self.state.move_by(dy, dx, self.rows.length(), self.columns()) {
         self.state.follow(body, self.rows.length())
         ctx.emit(
-          CellHighlighted(id=ctx.id, row=self.state.row, col=self.state.column),
+          CellHighlighted(
+            id=ctx.id,
+            row=self.state.row,
+            column=self.state.column,
+          ),
         )
         ctx.repaint()
       }
@@ -554,7 +558,7 @@ pub impl Widget for StatefulTable with fn handle(self, ctx, msg) {
           ctx.emit(TakeFocus(id=ctx.id))
           if head > 0 && mouse.y == 0 {
             match self.column_at(mouse.x, ctx.size.width) {
-              Some(column) => ctx.emit(HeaderSelected(id=ctx.id, col=column))
+              Some(column) => ctx.emit(HeaderSelected(id=ctx.id, column~))
               None => ()
             }
             return true
@@ -569,9 +573,7 @@ pub impl Widget for StatefulTable with fn handle(self, ctx, msg) {
                   self.columns(),
                 ) {
                 self.state.follow(body, self.rows.length())
-                ctx.emit(
-                  CellSelected(id=ctx.id, row=self.state.row, col=column),
-                )
+                ctx.emit(CellSelected(id=ctx.id, row=self.state.row, column~))
                 ctx.repaint()
               }
             None => ()

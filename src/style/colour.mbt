@@ -64,9 +64,15 @@ pub fn Colour::rgb(r : Int32, g : Int32, b : Int32) -> Colour {
 }
 
 ///|
-pub fn Colour::parse(text : String) -> Colour? {
+#derive(Eq, Debug)
+pub(all) suberror Refused {
+  BadColour(text~ : String)
+}
+
+///|
+pub fn Colour::parse(text : String) -> Colour raise Refused {
   if text.length() == 0 || text[0] != '#' {
-    return None
+    raise BadColour(text~)
   }
   match text.length() {
     4 => {
@@ -74,9 +80,9 @@ pub fn Colour::parse(text : String) -> Colour? {
       let g = hex(text[2])
       let b = hex(text[3])
       if r < 0 || g < 0 || b < 0 {
-        None
+        raise BadColour(text~)
       } else {
-        Some(Rgb(r * 17, g * 17, b * 17))
+        Rgb(r * 17, g * 17, b * 17)
       }
     }
     7 => {
@@ -84,12 +90,12 @@ pub fn Colour::parse(text : String) -> Colour? {
       let g = hex2(text[3], text[4])
       let b = hex2(text[5], text[6])
       if r < 0 || g < 0 || b < 0 {
-        None
+        raise BadColour(text~)
       } else {
-        Some(Rgb(r, g, b))
+        Rgb(r, g, b)
       }
     }
-    _ => None
+    _ => raise BadColour(text~)
   }
 }
 
@@ -185,3 +191,9 @@ pub extend Colour with Debug::{to_repr}
 
 ///|
 pub extend Colour with Eq::{not_equal, equal}
+
+///|
+pub extend Refused with Eq::{equal, not_equal}
+
+///|
+pub extend Refused with Debug::{to_repr}

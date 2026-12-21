@@ -37,15 +37,15 @@ test "data table walks a cell cursor and reports it" {
   let w : &@widget.Widget = table
   let at = size(16, 4)
   assert_eq(press(w, 7, at, key(Down)), [
-    @widget.CellHighlighted(id=7, row=1, col=0),
+    @widget.CellHighlighted(id=7, row=1, column=0),
     @widget.Repaint(id=7),
   ])
   assert_eq(press(w, 7, at, key(Right)), [
-    @widget.CellHighlighted(id=7, row=1, col=1),
+    @widget.CellHighlighted(id=7, row=1, column=1),
     @widget.Repaint(id=7),
   ])
   assert_eq(press(w, 7, at, key(Enter)), [
-    @widget.CellSelected(id=7, row=1, col=1),
+    @widget.CellSelected(id=7, row=1, column=1),
   ])
 }
 
@@ -86,7 +86,7 @@ test "data table clicks select headers labels and cells" {
   }
   assert_eq(press(w, 4, at, click(13, 0)), [
     @widget.TakeFocus(id=4),
-    @widget.HeaderSelected(id=4, col=1),
+    @widget.HeaderSelected(id=4, column=1),
   ])
   assert_eq(press(w, 4, at, click(0, 2)), [
     @widget.TakeFocus(id=4),
@@ -94,12 +94,12 @@ test "data table clicks select headers labels and cells" {
   ])
   assert_eq(press(w, 4, at, click(7, 2)), [
     @widget.TakeFocus(id=4),
-    @widget.CellHighlighted(id=4, row=1, col=0),
+    @widget.CellHighlighted(id=4, row=1, column=0),
     @widget.Repaint(id=4),
   ])
   assert_eq(press(w, 4, at, click(7, 2)), [
     @widget.TakeFocus(id=4),
-    @widget.CellSelected(id=4, row=1, col=0),
+    @widget.CellSelected(id=4, row=1, column=0),
   ])
 }
 
@@ -196,11 +196,11 @@ test "data table reads, writes and clears its cells" {
 ///|
 test "data table moves its cursor by call, held to the table" {
   let table = grid(5)
-  table.move_cursor(row=2, col=3)
+  table.move_cursor(row=2, column=3)
   assert_eq((table.cursor_row(), table.cursor_col()), (2, 3))
-  table.move_cursor(row=99, col=99)
+  table.move_cursor(row=99, column=99)
   assert_eq((table.cursor_row(), table.cursor_col()), (4, 3))
-  table.move_cursor(row=-5, col=-5)
+  table.move_cursor(row=-5, column=-5)
   assert_eq((table.cursor_row(), table.cursor_col()), (0, 0))
 }
 
@@ -268,7 +268,7 @@ test "data table hovers by the pointer, by cursor type" {
   let w : &@widget.Widget = cells
   ignore(rows(w, at))
   assert_eq(press(w, 1, at, mouse(Move, 6, 2)), [
-    CellHighlighted(id=1, row=1, col=0),
+    CellHighlighted(id=1, row=1, column=0),
     Repaint(id=1),
   ])
   assert_eq(press(w, 1, at, mouse(Move, 6, 2)), [])
@@ -327,7 +327,7 @@ test "data table draws a coloured cursor over a striped row" {
   ignore(table.add_row(["Jessica"]))
   let w : &@widget.Widget = table
   for row in 1..<=2 {
-    table.move_cursor(row=row - 1, col=0)
+    table.move_cursor(row=row - 1, column=0)
     let line = w.render_line(row, size(12, 3))
     assert_true(
       line.segs

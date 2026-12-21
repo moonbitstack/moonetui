@@ -132,7 +132,7 @@ test "a stateful table moves its cell and says where it went" {
   let w : &@widget.Widget = table
   let out = press(w, 5, size(10, 3), key(Down))
   assert_eq(out, [
-    @widget.CellHighlighted(id=5, row=0, col=0),
+    @widget.CellHighlighted(id=5, row=0, column=0),
     @widget.Repaint(id=5),
   ])
   ignore(press(w, 5, size(10, 3), key(Right)))
@@ -160,7 +160,7 @@ test "a stateful table takes a click on a cell and on a header" {
   )
   assert_eq(cell, [
     @widget.TakeFocus(id=5),
-    @widget.CellSelected(id=5, row=1, col=1),
+    @widget.CellSelected(id=5, row=1, column=1),
     @widget.Repaint(id=5),
   ])
   let head = press(
@@ -169,7 +169,10 @@ test "a stateful table takes a click on a cell and on a header" {
     size(10, 3),
     Mouse({ kind: Down, button: 0, x: 7, y: 0, mods: @event.none, }),
   )
-  assert_eq(head, [@widget.TakeFocus(id=5), @widget.HeaderSelected(id=5, col=1)])
+  assert_eq(head, [
+    @widget.TakeFocus(id=5),
+    @widget.HeaderSelected(id=5, column=1),
+  ])
 }
 
 ///|
@@ -262,7 +265,7 @@ test "a stateful table with no header puts its rows at the top" {
   )
   assert_eq(out, [
     @widget.TakeFocus(id=1),
-    @widget.CellSelected(id=1, row=0, col=0),
+    @widget.CellSelected(id=1, row=0, column=0),
     @widget.Repaint(id=1),
   ])
 }

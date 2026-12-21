@@ -31,7 +31,7 @@
       <path class="prompt" d="M15 30L25 38.5L15 47"/>
       <path class="cursor" d="M31.5 46.5H46"/>
     </svg>
-    <span><b>moonetui</b><small>v<span data-fill="version">0.6.3</span> · MoonBit</small></span>
+    <span><b>moonetui</b><small>v<span data-fill="version">0.7.0</span> · MoonBit</small></span>
   </a>
   <nav>
     <a href="#/" class="active"><span class="k">⌂</span>Home</a>
@@ -56,7 +56,7 @@
 <!-- ============================= HOME ============================= -->
 <section class="page" id="page-home">
   <div class="hero">
-    <div class="eyebrow"><span class="dot"></span><span data-fill="version">0.6.3</span> · four backends · <span data-count="widgets">55</span> widgets</div>
+    <div class="eyebrow"><span class="dot"></span><span data-fill="version">0.7.0</span> · four backends · <span data-count="widgets">55</span> widgets</div>
     <h1>Interfaces for the terminal,<br><span class="grad">down to the serial line.</span></h1>
     <p class="tag">moonetui is a terminal UI toolkit for <a href="https://www.moonbitlang.com/">MoonBit</a> — a synchronous, portable core with a cell buffer, a differential ANSI renderer, a CSS-like design system, and widgets that run the same on wasm, on Node, in the browser — and on a plain UART.</p>
     <div class="cta">
@@ -2175,11 +2175,11 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
 <!-- generated:api -->
   <div class="api-tools">
     <input class="api-filter" type="search" placeholder="Filter by name, e.g. Button or render" aria-label="Filter the API">
-    <span class="api-count" data-total="1146">1146 entries</span>
+    <span class="api-count" data-total="1147">1147 entries</span>
   </div>
   <div class="api-index">
     <button type="button" data-pkg="api-geom">geom<span>43</span></button>
-    <button type="button" data-pkg="api-style">style<span>44</span></button>
+    <button type="button" data-pkg="api-style">style<span>45</span></button>
     <button type="button" data-pkg="api-strip">strip<span>24</span></button>
     <button type="button" data-pkg="api-layout">layout<span>26</span></button>
     <button type="button" data-pkg="api-event">event<span>12</span></button>
@@ -2313,7 +2313,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
       <div class="api-methods">
         <div class="api-method" data-q="blend"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::blend(Self, Self, Int32) -&gt; Self</pre></div>
         <div class="api-method" data-q="from_rgba"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::from_rgba(<span class="fn">@moonrgba.</span>Color) -&gt; Self</pre><p>Convert a <code>@moonrgba.Color</code> into an RGB terminal <code>Colour</code>.</p></div>
-        <div class="api-method" data-q="parse"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::parse(String) -&gt; Self?</pre></div>
+        <div class="api-method" data-q="parse"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::parse(String) -&gt; Self <span class="kw">raise</span> Refused</pre></div>
         <div class="api-method" data-q="rgb"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::rgb(Int32, Int32, Int32) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi16"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_ansi16(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi256"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_ansi256(Self) -&gt; Self</pre></div>
@@ -2346,6 +2346,12 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
         <div class="api-method" data-q="to_ansi16"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::to_ansi16(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi256"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::to_ansi256(Self) -&gt; Self</pre></div>
       </div>
+    </div>
+    <div class="api-item" data-q="style refused">
+      <h4><span class="api-kind error">error</span><code>Refused</code></h4>
+      <pre class="block"><span class="kw">pub</span>(all) <span class="kw">suberror</span> Refused {
+  BadColour(text~ : String)
+}</pre>
     </div>
     <div class="api-item" data-q="style black">
       <h4><span class="api-kind let">let</span><code>black</code></h4>
@@ -3618,7 +3624,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
         <div class="api-method" data-q="handle"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> DataTable::handle(Self, Ctx, Msg) -&gt; Bool</pre></div>
         <div class="api-method" data-q="hint"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> DataTable::hint(Self, <span class="fn">@geom.</span>Size) -&gt; <span class="fn">@geom.</span>Size</pre></div>
         <div class="api-method" data-q="line_count"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> DataTable::line_count(Self) -&gt; Int32</pre></div>
-        <div class="api-method" data-q="move_cursor"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> DataTable::move_cursor(Self, row~ : Int32, col~ : Int32) -&gt; Unit</pre></div>
+        <div class="api-method" data-q="move_cursor"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> DataTable::move_cursor(Self, row~ : Int32, column~ : Int32) -&gt; Unit</pre></div>
         <div class="api-method" data-q="new"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> DataTable::new(show_header? : Bool, show_row_labels? : Bool, zebra? : Bool, cursor_type? : CursorType, cell_padding? : Int32, header_style? : <span class="fn">@style.</span>Style, cursor_style? : <span class="fn">@style.</span>Style, hover_style? : <span class="fn">@style.</span>Style, odd_style? : <span class="fn">@style.</span>Style, even_style? : <span class="fn">@style.</span>Style, label_style? : <span class="fn">@style.</span>Style, style? : <span class="fn">@style.</span>Style) -&gt; Self</pre></div>
         <div class="api-method" data-q="render_line"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> DataTable::render_line(Self, Int32, <span class="fn">@geom.</span>Size) -&gt; <span class="fn">@strip.</span>Strip</pre></div>
         <div class="api-method" data-q="row_count"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> DataTable::row_count(Self) -&gt; Int32</pre></div>
@@ -4363,9 +4369,9 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
   Toggled(id~ : Int32, on~ : Bool)
   Highlighted(id~ : Int32, index~ : Int32)
   ToggledAt(id~ : Int32, index~ : Int32, on~ : Bool)
-  CellHighlighted(id~ : Int32, row~ : Int32, col~ : Int32)
-  CellSelected(id~ : Int32, row~ : Int32, col~ : Int32)
-  HeaderSelected(id~ : Int32, col~ : Int32)
+  CellHighlighted(id~ : Int32, row~ : Int32, column~ : Int32)
+  CellSelected(id~ : Int32, row~ : Int32, column~ : Int32)
+  HeaderSelected(id~ : Int32, column~ : Int32)
   Dismissed(id~ : Int32)
   Quit
 }</pre>

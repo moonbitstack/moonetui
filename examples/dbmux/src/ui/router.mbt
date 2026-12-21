@@ -102,7 +102,7 @@ pub fn Router::sync(self : Router) -> Unit {
         }
         ignore(table.add_row(cells, label=mark))
       }
-      table.move_cursor(row=grid.cursor_row, col=grid.cursor_col)
+      table.move_cursor(row=grid.cursor_row, column=grid.cursor_col)
       self.table = table
     }
   }
@@ -174,7 +174,7 @@ fn Router::follow(self : Router) -> Unit {
   match self.state.grid_of(self.pane) {
     None => ()
     Some(grid) =>
-      self.table.move_cursor(row=grid.cursor_row, col=grid.cursor_col)
+      self.table.move_cursor(row=grid.cursor_row, column=grid.cursor_col)
   }
 }
 

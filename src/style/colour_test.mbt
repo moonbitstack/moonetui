@@ -3,11 +3,17 @@
 
 ///|
 test "hex colours parse in both lengths" {
-  assert_eq(@style.Colour::parse("#abc"), Some(Rgb(170, 187, 204)))
-  assert_eq(@style.Colour::parse("#FF8800"), Some(Rgb(255, 136, 0)))
-  assert_eq(@style.Colour::parse("#ff880"), None)
-  assert_eq(@style.Colour::parse("ff8800"), None)
-  assert_eq(@style.Colour::parse("#gg0000"), None)
+  assert_eq(@style.Colour::parse("#abc"), Rgb(170, 187, 204))
+  assert_eq(@style.Colour::parse("#FF8800"), Rgb(255, 136, 0))
+  for bad in ["#ff880", "ff8800", "#gg0000"] {
+    let failed = try {
+      ignore(@style.Colour::parse(bad))
+      false
+    } catch {
+      @style.BadColour(text~) => text == bad
+    }
+    assert_true(failed)
+  }
 }
 
 ///|
