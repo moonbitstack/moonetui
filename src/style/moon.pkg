@@ -1,4 +1,7 @@
 // Colours, attributes and differential SGR: a cell emits only what changed.
 import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/math",
+  "moonbitstack/moonknob",
   "moonbitstack/moonrgba",
 }

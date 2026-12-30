@@ -1,6 +1,6 @@
 name = "moonbitstack/moonetui"
 
-version = "0.9.1"
+version = "0.9.2"
 
 readme = "README.md"
 
@@ -55,4 +55,5 @@ import {
   "moonbitstack/moonucd@0.4.0",
   "moonbitstack/moonrgba@0.4.0",
   "moonbitstack/mooni18n@0.4.0",
+  "moonbitstack/moonknob@0.5.0",
 }

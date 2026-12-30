@@ -2175,11 +2175,11 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
 <!-- generated:api -->
   <div class="api-tools">
     <input class="api-filter" type="search" placeholder="Filter by name, e.g. Button or render" aria-label="Filter the API">
-    <span class="api-count" data-total="1242">1242 entries</span>
+    <span class="api-count" data-total="1251">1251 entries</span>
   </div>
   <div class="api-index">
     <button type="button" data-pkg="api-geom">geom<span>43</span></button>
-    <button type="button" data-pkg="api-style">style<span>59</span></button>
+    <button type="button" data-pkg="api-style">style<span>68</span></button>
     <button type="button" data-pkg="api-strip">strip<span>24</span></button>
     <button type="button" data-pkg="api-layout">layout<span>26</span></button>
     <button type="button" data-pkg="api-event">event<span>12</span></button>
@@ -2323,12 +2323,13 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
       <div class="api-methods">
         <div class="api-method" data-q="blend"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::blend(Self, Self, Int32) -&gt; Self</pre></div>
         <div class="api-method" data-q="dim"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::dim(Self, factor? : Int32) -&gt; Self</pre><p>Dim a <code>Colour</code> toward black by <code>factor</code> (0..=100).</p></div>
-        <div class="api-method" data-q="from_rgba"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::from_rgba(<span class="fn">@moonrgba.</span>Color) -&gt; Self</pre><p>Convert a <code>@moonrgba.Color</code> into an RGB terminal <code>Colour</code>.</p></div>
+        <div class="api-method" data-q="from_rgba"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::from_rgba(<span class="fn">@moonrgba.</span>Color) -&gt; Self</pre><p>Convert a <code>@moonrgba.Color</code> into a terminal <code>Colour</code>. <code>@moonrgba.Color::current()</code> maps to <code>Colour::Default</code>.</p></div>
         <div class="api-method" data-q="parse"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::parse(String) -&gt; Self <span class="kw">raise</span> Refused</pre></div>
         <div class="api-method" data-q="quantize"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::quantize(Self, ColorDepth) -&gt; Self</pre><p>Quantize a <code>Colour</code> down to the requested terminal colour capability tier.</p></div>
         <div class="api-method" data-q="rgb"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::rgb(Int32, Int32, Int32) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi16"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_ansi16(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi256"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_ansi256(Self) -&gt; Self</pre></div>
+        <div class="api-method" data-q="to_color"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_color(Self) -&gt; <span class="fn">@moonrgba.</span>Color</pre><p>Convert a <code>Colour</code> into <code>@moonrgba.Color</code>, using <code>Color::current()</code> for <code>Default</code>.</p></div>
         <div class="api-method" data-q="to_rgb"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_rgb(Self) -&gt; (Int32, Int32, Int32)?</pre></div>
         <div class="api-method" data-q="to_rgba"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_rgba(Self) -&gt; <span class="fn">@moonrgba.</span>Color?</pre><p>Convert a <code>Colour</code> into <code>@moonrgba.Color</code>, returning <code>None</code> for <code>Default</code>.</p></div>
       </div>
@@ -2353,6 +2354,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
 }</pre>
       <p>The sixteen named colours as whatever paints the cells resolves them, in terminal order: black, red, green, yellow, blue, magenta, cyan and white, then their bright forms. A terminal lets its user choose these; a driver that paints for itself, such as a canvas, takes them from here. An entry left out resolves as the standard table does.</p>
       <div class="api-methods">
+        <div class="api-method" data-q="color"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Palette::color(Self, Colour) -&gt; <span class="fn">@moonrgba.</span>Color</pre><p>Resolve <code>colour</code> through this palette as a <code>@moonrgba.Color</code>.</p></div>
         <div class="api-method" data-q="rgb"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Palette::rgb(Self, Colour) -&gt; (Int32, Int32, Int32)?</pre><p><code>colour</code> as red, green and blue under this palette, <code>None</code> for the default. The first sixteen of the 256 are the named colours, as in a terminal.</p></div>
       </div>
     </div>
@@ -2364,7 +2366,10 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
   attrs : Attrs
 }</pre>
       <div class="api-methods">
+        <div class="api-method" data-q="bg_color"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::bg_color(Self) -&gt; <span class="fn">@moonrgba.</span>Color</pre><p>Background colour as <code>@moonrgba.Color</code> (<code>Color::current()</code> for <code>Default</code>).</p></div>
         <div class="api-method" data-q="dim_by"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::dim_by(Self, factor? : Int32) -&gt; Self</pre><p>Dim foreground and background colours of a <code>Style</code> toward black.</p></div>
+        <div class="api-method" data-q="fg_color"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::fg_color(Self) -&gt; <span class="fn">@moonrgba.</span>Color</pre><p>Foreground colour as <code>@moonrgba.Color</code> (<code>Color::current()</code> for <code>Default</code>).</p></div>
+        <div class="api-method" data-q="from_rgba"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::from_rgba(fg? : <span class="fn">@moonrgba.</span>Color, bg? : <span class="fn">@moonrgba.</span>Color, bold? : Bool, dim? : Bool, italic? : Bool, underline? : Bool, blink? : Bool, reverse? : Bool, strike? : Bool) -&gt; Self</pre><p>Build a <code>Style</code> from <code>@moonrgba.Color</code> foreground and background carriers.</p></div>
         <div class="api-method" data-q="is_default"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::is_default(Self) -&gt; Bool</pre></div>
         <div class="api-method" data-q="merge"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::merge(Self, Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="new"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::new(fg? : Colour, bg? : Colour, bold? : Bool, dim? : Bool, italic? : Bool, underline? : Bool, blink? : Bool, reverse? : Bool, strike? : Bool) -&gt; Self</pre></div>
@@ -2372,6 +2377,8 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
         <div class="api-method" data-q="swap"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::swap(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi16"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::to_ansi16(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi256"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::to_ansi256(Self) -&gt; Self</pre></div>
+        <div class="api-method" data-q="with_bg_color"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::with_bg_color(Self, <span class="fn">@moonrgba.</span>Color) -&gt; Self</pre><p>Return a copy of <code>self</code> with its background set from a <code>@moonrgba.Color</code>.</p></div>
+        <div class="api-method" data-q="with_fg_color"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::with_fg_color(Self, <span class="fn">@moonrgba.</span>Color) -&gt; Self</pre><p>Return a copy of <code>self</code> with its foreground set from a <code>@moonrgba.Color</code>.</p></div>
       </div>
     </div>
     <div class="api-item" data-q="style tuiconfig">
@@ -2384,7 +2391,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
 }</pre>
       <p>Resolved terminal UI configuration after three-layer merge.</p>
       <div class="api-methods">
-        <div class="api-method" data-q="apply"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> TuiConfig::apply(Self, TuiPatch) -&gt; Self</pre><p>Apply a partial override patch onto a <code>TuiConfig</code>, clamping numeric limits.</p></div>
+        <div class="api-method" data-q="apply"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> TuiConfig::apply(Self, TuiPatch) -&gt; Self</pre><p>Apply a partial override patch onto a <code>TuiConfig</code> using <code>@moonknob.Merge</code>, clamping numeric limits.</p></div>
         <div class="api-method" data-q="default"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> TuiConfig::default() -&gt; Self</pre></div>
       </div>
     </div>
@@ -2500,6 +2507,11 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
       <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> osc8_link(String, String) -&gt; String</pre>
       <p>Wrap <code>text</code> in an OSC 8 clickable terminal hyperlink escape sequence.</p>
     </div>
+    <div class="api-item" data-q="style quantize_color">
+      <h4><span class="api-kind fn">fn</span><code>quantize_color</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> quantize_color(<span class="fn">@moonrgba.</span>Color, ColorDepth) -&gt; Colour</pre>
+      <p>Quantize a <code>@moonrgba.Color</code> to the requested terminal colour capability tier using Oklch perceptual distance.</p>
+    </div>
     <div class="api-item" data-q="style render">
       <h4><span class="api-kind fn">fn</span><code>render</code></h4>
       <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> render(Style) -&gt; String</pre>
@@ -2508,6 +2520,11 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
       <h4><span class="api-kind fn">fn</span><code>resolve_config</code></h4>
       <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> resolve_config(TuiConfig, TuiPatch, TuiPatch) -&gt; TuiConfig</pre>
       <p>Merge three configuration layers with precedence <code>preset &lt; config &lt; flat</code>.</p>
+    </div>
+    <div class="api-item" data-q="style resolve_config_traced">
+      <h4><span class="api-kind fn">fn</span><code>resolve_config_traced</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> resolve_config_traced(TuiConfig, TuiPatch, TuiPatch) -&gt; (TuiConfig, <span class="fn">@moonknob.</span>Provenance)</pre>
+      <p>Merge three configuration layers with precedence <code>preset &lt; config &lt; flat</code> and return the <code>@moonknob.Provenance</code> trace for each resolved key.</p>
     </div>
   </div>
   <div class="api-pkg" id="api-strip">

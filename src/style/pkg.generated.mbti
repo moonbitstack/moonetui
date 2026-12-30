@@ -3,6 +3,7 @@ package "moonbitstack/moonetui/style"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonrgba",
 }
 
@@ -43,6 +44,8 @@ pub let palette : Palette
 
 pub let plain : Attrs
 
+pub fn quantize_color(@moonrgba.Color, ColorDepth) -> Colour
+
 pub let red : Colour
 
 pub fn render(Style) -> String
@@ -50,6 +53,8 @@ pub fn render(Style) -> String
 pub let reset : String
 
 pub fn resolve_config(TuiConfig, TuiPatch, TuiPatch) -> TuiConfig
+
+pub fn resolve_config_traced(TuiConfig, TuiPatch, TuiPatch) -> (TuiConfig, @moonknob.Provenance)
 
 pub let white : Colour
 
@@ -110,6 +115,7 @@ pub fn Colour::quantize(Self, ColorDepth) -> Self
 pub fn Colour::rgb(Int32, Int32, Int32) -> Self
 pub fn Colour::to_ansi16(Self) -> Self
 pub fn Colour::to_ansi256(Self) -> Self
+pub fn Colour::to_color(Self) -> @moonrgba.Color
 pub fn Colour::to_repr(Self) -> @debug.Repr
 pub fn Colour::to_rgb(Self) -> (Int32, Int32, Int32)?
 pub fn Colour::to_rgba(Self) -> @moonrgba.Color?
@@ -129,6 +135,7 @@ pub fn Limits::to_repr(Self) -> @debug.Repr
 pub(all) struct Palette {
   named : Array[(Int32, Int32, Int32)]
 }
+pub fn Palette::color(Self, Colour) -> @moonrgba.Color
 pub fn Palette::rgb(Self, Colour) -> (Int32, Int32, Int32)?
 
 #derive(Eq, @debug.Debug)
@@ -137,8 +144,11 @@ pub(all) struct Style {
   bg : Colour
   attrs : Attrs
 }
+pub fn Style::bg_color(Self) -> @moonrgba.Color
 pub fn Style::dim_by(Self, factor? : Int32) -> Self
 pub fn Style::equal(Self, Self) -> Bool
+pub fn Style::fg_color(Self) -> @moonrgba.Color
+pub fn Style::from_rgba(fg? : @moonrgba.Color, bg? : @moonrgba.Color, bold? : Bool, dim? : Bool, italic? : Bool, underline? : Bool, blink? : Bool, reverse? : Bool, strike? : Bool) -> Self
 pub fn Style::is_default(Self) -> Bool
 pub fn Style::merge(Self, Self) -> Self
 pub fn Style::new(fg? : Colour, bg? : Colour, bold? : Bool, dim? : Bool, italic? : Bool, underline? : Bool, blink? : Bool, reverse? : Bool, strike? : Bool) -> Self
@@ -148,6 +158,8 @@ pub fn Style::swap(Self) -> Self
 pub fn Style::to_ansi16(Self) -> Self
 pub fn Style::to_ansi256(Self) -> Self
 pub fn Style::to_repr(Self) -> @debug.Repr
+pub fn Style::with_bg_color(Self, @moonrgba.Color) -> Self
+pub fn Style::with_fg_color(Self, @moonrgba.Color) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TuiConfig {

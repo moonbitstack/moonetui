@@ -24,6 +24,14 @@ test "resolve_config merges preset < config < flat and clamps limits" {
   assert_eq(merged.limits.dim_factor, 100)
   assert_eq(merged.osc8, false)
   assert_eq(merged.sync_output, true)
+  let (traced, prov) = @style.resolve_config_traced(preset, cfg, flat)
+  assert_eq(traced, merged)
+  assert_true(prov.contains("depth"))
+  assert_true(prov.contains("max_fps"))
+  assert_true(prov.contains("osc8"))
+  assert_true(prov["osc8"].winner is @moonknob.Origin::Record(_))
+  assert_true(prov["depth"].winner is @moonknob.Origin::Flat(_))
+  assert_true(prov["sync_output"].winner is @moonknob.Origin::Preset)
 }
 
 ///|

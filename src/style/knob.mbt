@@ -74,32 +74,170 @@ fn clamp_limit(value : Int32, low : Int32, high : Int32) -> Int32 {
 }
 
 ///|
-/// Apply a partial override patch onto a `TuiConfig`, clamping numeric limits.
+/// Apply a partial override patch onto a `TuiConfig` using `@moonknob.Merge`,
+/// clamping numeric limits.
 pub fn TuiConfig::apply(self : TuiConfig, patch : TuiPatch) -> TuiConfig {
+  let merge = @moonknob.Merge::new(@moonknob.Wins::Extra)
   let limits : Limits = {
-    max_fps: match patch.max_fps {
-      Some(v) => clamp_limit(v, 1, 240)
-      None => self.limits.max_fps
-    },
-    max_history: match patch.max_history {
-      Some(v) => clamp_limit(v, 1, 1000000)
-      None => self.limits.max_history
-    },
-    scroll_step: match patch.scroll_step {
-      Some(v) => clamp_limit(v, 1, 64)
-      None => self.limits.scroll_step
-    },
-    dim_factor: match patch.dim_factor {
-      Some(v) => clamp_limit(v, 0, 100)
-      None => self.limits.dim_factor
-    },
+    max_fps: clamp_limit(
+      merge.pick("max_fps", self.limits.max_fps, patch.max_fps),
+      1,
+      240,
+    ),
+    max_history: clamp_limit(
+      merge.pick("max_history", self.limits.max_history, patch.max_history),
+      1,
+      1000000,
+    ),
+    scroll_step: clamp_limit(
+      merge.pick("scroll_step", self.limits.scroll_step, patch.scroll_step),
+      1,
+      64,
+    ),
+    dim_factor: clamp_limit(
+      merge.pick("dim_factor", self.limits.dim_factor, patch.dim_factor),
+      0,
+      100,
+    ),
   }
   {
-    depth: patch.depth.unwrap_or(self.depth),
+    depth: merge.pick("depth", self.depth, patch.depth),
     limits,
-    osc8: patch.osc8.unwrap_or(self.osc8),
-    sync_output: patch.sync_output.unwrap_or(self.sync_output),
+    osc8: merge.pick("osc8", self.osc8, patch.osc8),
+    sync_output: merge.pick("sync_output", self.sync_output, patch.sync_output),
   }
+}
+
+///|
+fn[V : Eq + @debug.Debug] pick_layered(
+  merge : @moonknob.Merge,
+  prov : @moonknob.Provenance,
+  key : String,
+  preset : V,
+  config : V?,
+  flat : V?,
+  config_origin : @moonknob.Origin,
+  flat_origin : @moonknob.Origin,
+) -> V {
+  let mid_origin = match config {
+    Some(_) => config_origin
+    None => @moonknob.Origin::Preset
+  }
+  let mid = merge.pick_traced(
+    prov,
+    key,
+    preset,
+    @moonknob.Origin::Preset,
+    config,
+    config_origin,
+  )
+  merge.pick_traced(prov, key, mid, mid_origin, flat, flat_origin)
+}
+
+///|
+/// Merge three configuration layers with precedence `preset < config < flat`
+/// and return the `@moonknob.Provenance` trace for each resolved key.
+pub fn resolve_config_traced(
+  preset : TuiConfig,
+  config : TuiPatch,
+  flat : TuiPatch,
+) -> (TuiConfig, @moonknob.Provenance) {
+  let prov = @moonknob.Provenance::new()
+  let merge = @moonknob.Merge::new(@moonknob.Wins::Extra)
+  let config_origin = @moonknob.Origin::Record("config")
+  let flat_origin = @moonknob.Origin::here_flat("flat")
+  let limits : Limits = {
+    max_fps: clamp_limit(
+      pick_layered(
+        merge,
+        prov,
+        "max_fps",
+        preset.limits.max_fps,
+        config.max_fps,
+        flat.max_fps,
+        config_origin,
+        flat_origin,
+      ),
+      1,
+      240,
+    ),
+    max_history: clamp_limit(
+      pick_layered(
+        merge,
+        prov,
+        "max_history",
+        preset.limits.max_history,
+        config.max_history,
+        flat.max_history,
+        config_origin,
+        flat_origin,
+      ),
+      1,
+      1000000,
+    ),
+    scroll_step: clamp_limit(
+      pick_layered(
+        merge,
+        prov,
+        "scroll_step",
+        preset.limits.scroll_step,
+        config.scroll_step,
+        flat.scroll_step,
+        config_origin,
+        flat_origin,
+      ),
+      1,
+      64,
+    ),
+    dim_factor: clamp_limit(
+      pick_layered(
+        merge,
+        prov,
+        "dim_factor",
+        preset.limits.dim_factor,
+        config.dim_factor,
+        flat.dim_factor,
+        config_origin,
+        flat_origin,
+      ),
+      0,
+      100,
+    ),
+  }
+  let resolved : TuiConfig = {
+    depth: pick_layered(
+      merge,
+      prov,
+      "depth",
+      preset.depth,
+      config.depth,
+      flat.depth,
+      config_origin,
+      flat_origin,
+    ),
+    limits,
+    osc8: pick_layered(
+      merge,
+      prov,
+      "osc8",
+      preset.osc8,
+      config.osc8,
+      flat.osc8,
+      config_origin,
+      flat_origin,
+    ),
+    sync_output: pick_layered(
+      merge,
+      prov,
+      "sync_output",
+      preset.sync_output,
+      config.sync_output,
+      flat.sync_output,
+      config_origin,
+      flat_origin,
+    ),
+  }
+  (resolved, prov)
 }
 
 ///|
@@ -109,7 +247,7 @@ pub fn resolve_config(
   config : TuiPatch,
   flat : TuiPatch,
 ) -> TuiConfig {
-  preset.apply(config).apply(flat)
+  resolve_config_traced(preset, config, flat).0
 }
 
 ///|
