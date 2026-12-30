@@ -49,6 +49,8 @@ pub fn render(Style) -> String
 
 pub let reset : String
 
+pub fn resolve_config(TuiConfig, TuiPatch, TuiPatch) -> TuiConfig
+
 pub let white : Colour
 
 pub let yellow : Colour
@@ -99,6 +101,7 @@ pub(all) enum Colour {
   Rgb(Int32, Int32, Int32)
 }
 pub fn Colour::blend(Self, Self, Int32) -> Self
+pub fn Colour::dim(Self, factor? : Int32) -> Self
 pub fn Colour::equal(Self, Self) -> Bool
 pub fn Colour::from_rgba(@moonrgba.Color) -> Self
 pub fn Colour::not_equal(Self, Self) -> Bool
@@ -111,6 +114,18 @@ pub fn Colour::to_repr(Self) -> @debug.Repr
 pub fn Colour::to_rgb(Self) -> (Int32, Int32, Int32)?
 pub fn Colour::to_rgba(Self) -> @moonrgba.Color?
 
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  max_fps : Int32
+  max_history : Int32
+  scroll_step : Int32
+  dim_factor : Int32
+}
+pub fn Limits::default() -> Self
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::not_equal(Self, Self) -> Bool
+pub fn Limits::to_repr(Self) -> @debug.Repr
+
 pub(all) struct Palette {
   named : Array[(Int32, Int32, Int32)]
 }
@@ -122,6 +137,7 @@ pub(all) struct Style {
   bg : Colour
   attrs : Attrs
 }
+pub fn Style::dim_by(Self, factor? : Int32) -> Self
 pub fn Style::equal(Self, Self) -> Bool
 pub fn Style::is_default(Self) -> Bool
 pub fn Style::merge(Self, Self) -> Self
@@ -132,6 +148,34 @@ pub fn Style::swap(Self) -> Self
 pub fn Style::to_ansi16(Self) -> Self
 pub fn Style::to_ansi256(Self) -> Self
 pub fn Style::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TuiConfig {
+  depth : ColorDepth
+  limits : Limits
+  osc8 : Bool
+  sync_output : Bool
+}
+pub fn TuiConfig::apply(Self, TuiPatch) -> Self
+pub fn TuiConfig::default() -> Self
+pub fn TuiConfig::equal(Self, Self) -> Bool
+pub fn TuiConfig::not_equal(Self, Self) -> Bool
+pub fn TuiConfig::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TuiPatch {
+  depth : ColorDepth?
+  max_fps : Int32?
+  max_history : Int32?
+  scroll_step : Int32?
+  dim_factor : Int32?
+  osc8 : Bool?
+  sync_output : Bool?
+}
+pub fn TuiPatch::empty() -> Self
+pub fn TuiPatch::equal(Self, Self) -> Bool
+pub fn TuiPatch::not_equal(Self, Self) -> Bool
+pub fn TuiPatch::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

@@ -21,6 +21,10 @@ pub let caret : Caret
 
 pub fn clip_to(String, Int32) -> String
 
+pub fn dim_strip(@strip.Strip, factor? : Int32) -> @strip.Strip
+
+pub fn dim_style(@style.Style, factor? : Int32) -> @style.Style
+
 pub let double : Border
 
 pub fn frame(Border, Int32, @geom.Size, @style.Style, @strip.Strip) -> @strip.Strip
@@ -65,6 +69,26 @@ pub fn Axis::equal(Self, Self) -> Bool
 pub fn Axis::new(labels? : Array[String], bounds? : Bounds, title? : String, style? : @style.Style) -> Self
 pub fn Axis::not_equal(Self, Self) -> Bool
 pub fn Axis::to_repr(Self) -> @debug.Repr
+
+pub struct Backdrop {
+  mut background : Array[@strip.Strip]
+  dialog : &Widget
+  dialog_size : @geom.Size
+  mut open : Bool
+  dim_factor : Int32
+  dismiss_on_esc : Bool
+  dismiss_on_click : Bool
+}
+pub fn Backdrop::caret(Self, @geom.Size) -> (@geom.Offset, Caret)?
+pub fn Backdrop::focusable(Self) -> Bool
+pub fn Backdrop::handle(Self, Ctx, Msg) -> Bool
+pub fn Backdrop::hint(Self, @geom.Size) -> @geom.Size
+pub fn Backdrop::is_open(Self) -> Bool
+pub fn Backdrop::new(&Widget, @geom.Size, background? : Array[@strip.Strip], open? : Bool, dim_factor? : Int32, dismiss_on_esc? : Bool, dismiss_on_click? : Bool) -> Self
+pub fn Backdrop::render_line(Self, Int32, @geom.Size) -> @strip.Strip
+pub fn Backdrop::set_background(Self, Array[@strip.Strip]) -> Unit
+pub fn Backdrop::set_open(Self, Bool) -> Unit
+pub impl Widget for Backdrop
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Bar {
@@ -278,6 +302,16 @@ pub fn Choice::not_equal(Self, Self) -> Bool
 pub fn Choice::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Chord {
+  keys : Array[String]
+  label : String
+  group : String
+}
+pub fn Chord::equal(Self, Self) -> Bool
+pub fn Chord::not_equal(Self, Self) -> Bool
+pub fn Chord::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Clock {
   mut hour : Int32
   mut minute : Int32
@@ -295,6 +329,27 @@ pub fn Clock::seconds(Self) -> Int32
 pub fn Clock::set(Self, hour~ : Int32, minute~ : Int32, second~ : Int32) -> Unit
 pub fn Clock::text(Self) -> String
 pub fn Clock::to_repr(Self) -> @debug.Repr
+
+pub struct CodeView {
+  mut lines : Array[String]
+  mut cache : Array[Array[Token]?]
+  mut highlighter : &Highlighter
+  mut offset_y : Int32
+  mut offset_x : Int32
+  show_line_numbers : Bool
+  style : @style.Style
+  gutter_style : @style.Style
+}
+pub fn CodeView::focusable(Self) -> Bool
+pub fn CodeView::handle(Self, Ctx, Msg) -> Bool
+pub fn CodeView::hint(Self, @geom.Size) -> @geom.Size
+pub fn CodeView::line_count(Self) -> Int32
+pub fn CodeView::new(text? : String, highlighter? : &Highlighter, show_line_numbers? : Bool, style? : @style.Style, gutter_style? : @style.Style) -> Self
+pub fn CodeView::render_line(Self, Int32, @geom.Size) -> @strip.Strip
+pub fn CodeView::set_highlighter(Self, &Highlighter) -> Unit
+pub fn CodeView::set_text(Self, String) -> Unit
+pub fn CodeView::tokens_for(Self, Int32) -> Array[Token]
+pub impl Widget for CodeView
 
 pub struct Collapsible {
   mut title : String
@@ -569,6 +624,15 @@ pub fn DirectoryTree::set_path(Self, String) -> Unit
 pub fn DirectoryTree::tree(Self) -> Tree
 pub impl Widget for DirectoryTree
 
+#derive(Eq, @debug.Debug)
+pub(all) enum EditMode {
+  Standard
+  Vim
+}
+pub fn EditMode::equal(Self, Self) -> Bool
+pub fn EditMode::not_equal(Self, Self) -> Bool
+pub fn EditMode::to_repr(Self) -> @debug.Repr
+
 pub struct FileDialog {
   mut title : String
   mode : FileMode
@@ -804,6 +868,19 @@ pub fn KeyPanel::rows(Self, Int32) -> Int32
 pub fn KeyPanel::set_bindings(Self, Array[(String, String)]) -> Unit
 pub fn KeyPanel::to_repr(Self) -> @debug.Repr
 pub impl Widget for KeyPanel
+
+pub struct KeywordHighlighter {
+  keywords : Array[String]
+  line_comment : String
+  kw_style : @style.Style
+  str_style : @style.Style
+  comment_style : @style.Style
+  num_style : @style.Style
+}
+pub fn KeywordHighlighter::highlight(Self, String) -> Array[Token]
+pub fn KeywordHighlighter::moonbit() -> Self
+pub fn KeywordHighlighter::new(Array[String], line_comment? : String, kw_style? : @style.Style, str_style? : @style.Style, comment_style? : @style.Style, num_style? : @style.Style) -> Self
+pub impl Highlighter for KeywordHighlighter
 
 #derive(Eq, @debug.Debug)
 pub(all) enum LineKind {
@@ -1177,6 +1254,12 @@ pub(all) enum PlaceholderVariant {
 pub fn PlaceholderVariant::equal(Self, Self) -> Bool
 pub fn PlaceholderVariant::not_equal(Self, Self) -> Bool
 pub fn PlaceholderVariant::to_repr(Self) -> @debug.Repr
+
+pub struct PlainHighlighter {
+}
+pub fn PlainHighlighter::highlight(Self, String) -> Array[Token]
+pub fn PlainHighlighter::new() -> Self
+pub impl Highlighter for PlainHighlighter
 
 pub struct Pretty {
   mut value : Value
@@ -1785,6 +1868,16 @@ pub fn ToastLevel::not_equal(Self, Self) -> Bool
 pub fn ToastLevel::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Token {
+  start : Int32
+  len : Int32
+  style : @style.Style
+}
+pub fn Token::equal(Self, Self) -> Bool
+pub fn Token::not_equal(Self, Self) -> Bool
+pub fn Token::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub struct Tooltip {
   mut content : String
   mut style : @style.Style
@@ -1894,9 +1987,69 @@ pub fn Value::not_equal(Self, Self) -> Bool
 pub fn Value::summary(Self) -> String
 pub fn Value::to_repr(Self) -> @debug.Repr
 
+pub struct VimEditor {
+  area : TextArea
+  mut state : VimState
+  mut count : Int32
+  mut pending : String
+  mut yank : String
+  mut yank_lines : Bool
+  status_style : @style.Style
+}
+pub fn VimEditor::area(Self) -> TextArea
+pub fn VimEditor::caret(Self, @geom.Size) -> (@geom.Offset, Caret)?
+pub fn VimEditor::cursor(Self) -> (Int32, Int32)
+pub fn VimEditor::feed(Self, @event.Key) -> Bool
+pub fn VimEditor::focusable(Self) -> Bool
+pub fn VimEditor::handle(Self, Ctx, Msg) -> Bool
+pub fn VimEditor::hint(Self, @geom.Size) -> @geom.Size
+pub fn VimEditor::mode_label(Self) -> String
+pub fn VimEditor::new(text? : String, indent_width? : Int32, show_line_numbers? : Bool, style? : @style.Style, cursor_style? : @style.Style, selection_style? : @style.Style, status_style? : @style.Style) -> Self
+pub fn VimEditor::render_line(Self, Int32, @geom.Size) -> @strip.Strip
+pub fn VimEditor::state(Self) -> VimState
+pub fn VimEditor::text(Self) -> String
+pub impl Widget for VimEditor
+
+#derive(Eq, @debug.Debug)
+pub(all) enum VimState {
+  Normal
+  Insert
+  Visual
+  VisualLine
+}
+pub fn VimState::equal(Self, Self) -> Bool
+pub fn VimState::label(Self) -> String
+pub fn VimState::not_equal(Self, Self) -> Bool
+pub fn VimState::to_repr(Self) -> @debug.Repr
+
+pub struct WhichKey {
+  bindings : Array[Chord]
+  mut prefix : Array[String]
+  mut open : Bool
+  title_style : @style.Style
+  key_style : @style.Style
+  style : @style.Style
+}
+pub fn WhichKey::candidates(Self) -> Array[Chord]
+pub fn WhichKey::focusable(Self) -> Bool
+pub fn WhichKey::handle(Self, Ctx, Msg) -> Bool
+pub fn WhichKey::hint(Self, @geom.Size) -> @geom.Size
+pub fn WhichKey::is_open(Self) -> Bool
+pub fn WhichKey::new(bindings? : Array[Chord], title_style? : @style.Style, key_style? : @style.Style, style? : @style.Style) -> Self
+pub fn WhichKey::prefix(Self) -> Array[String]
+pub fn WhichKey::press(Self, String) -> String?
+pub fn WhichKey::register(Self, Array[String], String, group? : String) -> Unit
+pub fn WhichKey::render_line(Self, Int32, @geom.Size) -> @strip.Strip
+pub fn WhichKey::reset(Self) -> Unit
+pub impl Widget for WhichKey
+
 // Type aliases
 
 // Traits
+pub(open) trait Highlighter {
+  fn highlight(Self, String) -> Array[Token]
+}
+
 pub(open) trait Widget {
   fn render_line(Self, Int32, @geom.Size) -> @strip.Strip
   fn hint(Self, @geom.Size) -> @geom.Size
