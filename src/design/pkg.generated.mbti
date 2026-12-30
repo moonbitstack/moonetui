@@ -28,6 +28,15 @@ pub let studio : Theme
 pub fn themes() -> Array[Theme]
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror TcssError {
+  BadSyntax(line~ : Int32, col~ : Int32, msg~ : String)
+  UnknownProperty(line~ : Int32, col~ : Int32, name~ : String)
+  BadValue(line~ : Int32, col~ : Int32, name~ : String, value~ : String)
+}
+pub fn TcssError::equal(Self, Self) -> Bool
+pub fn TcssError::not_equal(Self, Self) -> Bool
+pub fn TcssError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -230,6 +239,7 @@ pub fn Stylesheet::is_empty(Self) -> Bool
 pub fn Stylesheet::list(Self) -> Array[Rule]
 pub fn Stylesheet::new() -> Self
 pub fn Stylesheet::not_equal(Self, Self) -> Bool
+pub fn Stylesheet::parse(String, vars? : Map[String, String]) -> Self raise TcssError
 pub fn Stylesheet::pick(Self, String, Int32, Array[String], Bool, hovered? : Bool, disabled? : Bool) -> Styles
 pub fn Stylesheet::to_repr(Self) -> @debug.Repr
 

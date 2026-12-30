@@ -42,8 +42,23 @@ fn render_node_line(
       ("\{prefix}> \{shown}", true)
     }
     @ui.TextArea(value~, ..) => ("\{prefix}| \{value}", true)
-    @ui.Slider(value~, low~, high~) =>
-      ("\{prefix}Slider(\{value}/[\{low}..\{high}])", true)
+    @ui.Slider(value~, low~, high~) => {
+      let span = if high > low { high - low } else { 1.0 }
+      let frac = ((value - low) / span).clamp(min=0.0, max=1.0)
+      let width = 12
+      let pos = (frac * width.to_double()).round().to_int()
+      let buf = StringBuilder()
+      for i in 0..<=width {
+        if i == pos {
+          buf.write_char('●')
+        } else if i < pos {
+          buf.write_char('━')
+        } else {
+          buf.write_char('─')
+        }
+      }
+      ("\{prefix}\{buf.to_string()} \{value}", true)
+    }
     @ui.Select(items~, selected~) => {
       let cur = if selected >= 0 && selected < items.length() {
         items[selected]
@@ -58,28 +73,37 @@ fn render_node_line(
       } else {
         ""
       }
-      ("\{prefix}List(\{items.length()}): \{cur}", true)
+      ("\{prefix}\{cur}", true)
     }
-    @ui.Table(headers~, rows~, ..) =>
-      ("\{prefix}Table(\{headers.length()}x\{rows.length()})", true)
+    @ui.Table(headers~, ..) => ("\{prefix}" + headers.join(" │ "), true)
     @ui.Progress(fraction~, label~) => {
-      let pct = (fraction * 100.0).to_int()
-      ("\{label} \{pct}%", false)
+      let f = fraction.clamp(min=0.0, max=1.0)
+      let pct = (f * 100.0).to_int()
+      let width = 16
+      let filled = (f * width.to_double()).round().to_int()
+      let buf = StringBuilder()
+      for i in 0..<width {
+        buf.write_char(if i < filled { '█' } else { '░' })
+      }
+      ("\{label} \{buf.to_string()} \{pct}%", false)
     }
     @ui.Spinner(label~, ..) => ("* \{label}", false)
     @ui.Badge(s) => ("[\{s}]", false)
     @ui.Link(label~, ..) => ("\{prefix}<\{label}>", true)
-    @ui.Separator => ("----------------", false)
+    @ui.Separator => ("────────────────", false)
     @ui.Tabs(labels~, active~) => {
-      let cur = if active >= 0 && active < labels.length() {
-        labels[active]
-      } else {
-        ""
+      let parts : Array[String] = []
+      for i in 0..<labels.length() {
+        if i == active {
+          parts.push("[\{labels[i]}]")
+        } else {
+          parts.push(" \{labels[i]} ")
+        }
       }
-      ("\{prefix}Tabs: \{cur}", true)
+      ("\{prefix}" + parts.join("│"), true)
     }
-    @ui.Panel(title~) => ("-- \{title} --", false)
-    @ui.Modal(title~, ..) => ("[Modal: \{title}]", false)
+    @ui.Panel(title~) => ("┌─ \{title} ─", false)
+    @ui.Modal(title~, ..) => ("╔═ \{title} ═╗", false)
     @ui.ColorPicker(color~) => ("\{prefix}Color(\{color})", true)
     @ui.CanvasSlot(id~) => ("[Canvas: \{id}]", false)
     @ui.Pass3DSlot(id~, ..) => ("[3D: \{id}]", false)
@@ -197,167 +221,4 @@ priv struct CustomDraw {
   height : Int32
   focused : Bool
   hovered : Bool
-}
-
-///|
-fn flatten_node(
-  node : @ui.RenderNode,
-  cols : Int32,
-  max_rows : Int32,
-  pal : @ui.Palette,
-  focused : @ui.NodeId?,
-  hovered : @ui.NodeId?,
-  base_style : @style.Style,
-  rows_out : Array[@strip.Strip],
-  boxes_out : Array[@ui.HitBox],
-  custom_out : Array[CustomDraw],
-  sem_out : Array[@spec.SemanticNode],
-) -> Unit {
-  if rows_out.length() >= max_rows {
-    return
-  }
-  match node.kind {
-    @ui.Modal(open=false, ..) => return
-    @ui.Spacer(height~, ..) => {
-      if height >= 16.0 {
-        rows_out.push(@strip.Strip::blank(cols, base_style))
-      }
-      return
-    }
-    @ui.Row => {
-      render_row_node(
-        node, cols, pal, focused, hovered, base_style, rows_out, boxes_out,
-      )
-      return
-    }
-    @ui.Custom(w) => {
-      let is_focused = focused == Some(node.id)
-      let is_hovered = hovered == Some(node.id)
-      let (_, ch) = w.measure((cols * 8).to_double())
-      let raw_rows = (ch / 16.0).ceil().to_int()
-      let avail_rows = max_rows - rows_out.length()
-      let row_h = if raw_rows < 1 {
-        1
-      } else if raw_rows > avail_rows {
-        avail_rows
-      } else {
-        raw_rows
-      }
-      let start_row = rows_out.length()
-      for _ in 0..<row_h {
-        rows_out.push(@strip.Strip::blank(cols, base_style))
-      }
-      let rect = @moonmath.Rect::new(
-        @moonmath.Vec2::new(
-          Float::from_double(0.0),
-          Float::from_double((start_row * 16).to_double()),
-        ),
-        @moonmath.Vec2::new(
-          Float::from_double((cols * 8).to_double()),
-          Float::from_double(((start_row + row_h) * 16).to_double()),
-        ),
-      )
-      if node.focusable {
-        boxes_out.push({
-          id: node.id,
-          bounds: rect,
-          focusable: node.focusable,
-          disabled: node.disabled,
-        })
-      }
-      custom_out.push({
-        widget: w,
-        row: start_row,
-        height: row_h,
-        focused: is_focused,
-        hovered: is_hovered,
-      })
-      sem_out.push(w.semantic(node.id, rect, is_focused, is_hovered))
-      return
-    }
-    _ => ()
-  }
-  let is_focused = focused == Some(node.id)
-  let is_hovered = hovered == Some(node.id)
-  let (line, interactive) = render_node_line(node, is_focused, is_hovered, pal)
-  if !line.is_empty() {
-    let y = rows_out.length()
-    let row_style = node_style(node, pal, base_style, is_focused)
-    let strip = @strip.Strip::of(line, row_style).pad_to(cols, row_style)
-    rows_out.push(strip)
-    if interactive || node.focusable {
-      let rect = @moonmath.Rect::new(
-        @moonmath.Vec2::new(
-          Float::from_double(0.0),
-          Float::from_double((y * 16).to_double()),
-        ),
-        @moonmath.Vec2::new(
-          Float::from_double((cols * 8).to_double()),
-          Float::from_double(((y + 1) * 16).to_double()),
-        ),
-      )
-      boxes_out.push({
-        id: node.id,
-        bounds: rect,
-        focusable: node.focusable || interactive,
-        disabled: node.disabled,
-      })
-    }
-  }
-  for child in node.children {
-    flatten_node(
-      child, cols, max_rows, pal, focused, hovered, base_style, rows_out, boxes_out,
-      custom_out, sem_out,
-    )
-  }
-}
-
-///|
-pub impl @ui.LayoutEngine for EtuiEngine with fn render(
-  self,
-  root,
-  vp,
-  pal,
-  focused,
-  hovered,
-) {
-  let cols = if vp.cols > 0 { vp.cols } else { 80 }
-  let max_rows = if vp.rows > 0 { vp.rows } else { 24 }
-  let rows_out : Array[@strip.Strip] = []
-  let boxes_out : Array[@ui.HitBox] = []
-  let custom_out : Array[CustomDraw] = []
-  let sem_out : Array[@spec.SemanticNode] = []
-  flatten_node(
-    root,
-    cols,
-    max_rows,
-    pal,
-    focused,
-    hovered,
-    self.base_style,
-    rows_out,
-    boxes_out,
-    custom_out,
-    sem_out,
-  )
-  let cell_grid = strips_to_cell_grid(rows_out, cols)
-  for item in custom_out {
-    item.widget.draw_cells(
-      cell_grid,
-      0,
-      item.row,
-      cols,
-      item.height,
-      pal,
-      item.focused,
-      item.hovered,
-    )
-  }
-  let frame = @spec.Frame::new(
-    vp,
-    background=pal.bg,
-    semantic=sem_out,
-    cells=cell_grid,
-  )
-  (frame, boxes_out)
 }

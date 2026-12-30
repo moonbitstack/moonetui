@@ -53,22 +53,15 @@ pub fn strips_to_cell_grid(
     }
     for x in 0..<limit {
       let cell = cells[x]
-      if !cell.continuation && cell.text == " " && cell.style == @style.default {
+      if cell.continuation {
         continue
       }
-      let width = if cell.continuation {
-        0
-      } else if @strip.str_cells(cell.text) > 1 {
-        2
-      } else {
-        1
+      if cell.text == " " && cell.style == @style.default {
+        continue
       }
+      let width = if @strip.str_cells(cell.text) > 1 { 2 } else { 1 }
       grid.set(x, y, {
-        glyph: if cell.continuation {
-          ""
-        } else {
-          cell.text
-        },
+        glyph: cell.text,
         style: style_to_cell_style(cell.style),
         width,
       })
@@ -86,16 +79,11 @@ pub fn vt_to_cell_grid(grid : @vt.Grid) -> @spec.CellGrid {
   for y in 0..<rows {
     for x in 0..<cols {
       let cell = grid.at(x, y)
-      let width = if cell.text == "" {
-        0
-      } else {
-        let w = @strip.str_cells(cell.text)
-        if w > 1 {
-          2
-        } else {
-          1
-        }
+      if cell.text == "" {
+        continue
       }
+      let w = @strip.str_cells(cell.text)
+      let width = if w > 1 { 2 } else { 1 }
       out.set(x, y, {
         glyph: cell.text,
         style: style_to_cell_style(cell.style),
@@ -263,8 +251,15 @@ pub fn from_moonsurf_event(
       )
     }
     @spec.Event::ImePreedit(..)
+    | @spec.Event::ImeEnabled
+    | @spec.Event::ImeDisabled
+    | @spec.Event::DragHover(..)
+    | @spec.Event::DragLeave
     | @spec.Event::FileDrop(..)
     | @spec.Event::KeyUp(_)
+    | @spec.Event::KeyPhysical(..)
+    | @spec.Event::PointerInput(..)
+    | @spec.Event::Gesture(..)
     | @spec.Event::ThemeChanged(_)
     | @spec.Event::CloseRequested
     | @spec.Event::Tick(_) => None

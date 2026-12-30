@@ -2175,20 +2175,20 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
 <!-- generated:api -->
   <div class="api-tools">
     <input class="api-filter" type="search" placeholder="Filter by name, e.g. Button or render" aria-label="Filter the API">
-    <span class="api-count" data-total="1147">1147 entries</span>
+    <span class="api-count" data-total="1157">1157 entries</span>
   </div>
   <div class="api-index">
     <button type="button" data-pkg="api-geom">geom<span>43</span></button>
-    <button type="button" data-pkg="api-style">style<span>45</span></button>
+    <button type="button" data-pkg="api-style">style<span>49</span></button>
     <button type="button" data-pkg="api-strip">strip<span>24</span></button>
     <button type="button" data-pkg="api-layout">layout<span>26</span></button>
     <button type="button" data-pkg="api-event">event<span>12</span></button>
     <button type="button" data-pkg="api-input">input<span>6</span></button>
     <button type="button" data-pkg="api-vt">vt<span>12</span></button>
     <button type="button" data-pkg="api-comp">comp<span>21</span></button>
-    <button type="button" data-pkg="api-design">design<span>71</span></button>
+    <button type="button" data-pkg="api-design">design<span>73</span></button>
     <button type="button" data-pkg="api-widget">widget<span>751</span></button>
-    <button type="button" data-pkg="api-app">app<span>67</span></button>
+    <button type="button" data-pkg="api-app">app<span>71</span></button>
     <button type="button" data-pkg="api-surf">surf<span>9</span></button>
     <button type="button" data-pkg="api-driver">driver<span>28</span></button>
     <button type="button" data-pkg="api-driver-native">driver/native<span>11</span></button>
@@ -2302,6 +2302,16 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
         <div class="api-method" data-q="union"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Attrs::union(Self, Self) -&gt; Self</pre></div>
       </div>
     </div>
+    <div class="api-item" data-q="style colordepth">
+      <h4><span class="api-kind type">type</span><code>ColorDepth</code></h4>
+      <pre class="block"><span class="kw">pub</span>(all) <span class="kw">enum</span> ColorDepth {
+  TrueColor
+  Ansi256
+  Ansi16
+  NoColor
+}</pre>
+      <p>Terminal colour capability tier for automatic graceful degradation.</p>
+    </div>
     <div class="api-item" data-q="style colour">
       <h4><span class="api-kind type">type</span><code>Colour</code></h4>
       <pre class="block"><span class="kw">pub</span>(all) <span class="kw">enum</span> Colour {
@@ -2314,6 +2324,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
         <div class="api-method" data-q="blend"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::blend(Self, Self, Int32) -&gt; Self</pre></div>
         <div class="api-method" data-q="from_rgba"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::from_rgba(<span class="fn">@moonrgba.</span>Color) -&gt; Self</pre><p>Convert a <code>@moonrgba.Color</code> into an RGB terminal <code>Colour</code>.</p></div>
         <div class="api-method" data-q="parse"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::parse(String) -&gt; Self <span class="kw">raise</span> Refused</pre></div>
+        <div class="api-method" data-q="quantize"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::quantize(Self, ColorDepth) -&gt; Self</pre><p>Quantize a <code>Colour</code> down to the requested terminal colour capability tier.</p></div>
         <div class="api-method" data-q="rgb"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::rgb(Int32, Int32, Int32) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi16"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_ansi16(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi256"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Colour::to_ansi256(Self) -&gt; Self</pre></div>
@@ -2342,6 +2353,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
         <div class="api-method" data-q="is_default"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::is_default(Self) -&gt; Bool</pre></div>
         <div class="api-method" data-q="merge"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::merge(Self, Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="new"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::new(fg? : Colour, bg? : Colour, bold? : Bool, dim? : Bool, italic? : Bool, underline? : Bool, blink? : Bool, reverse? : Bool, strike? : Bool) -&gt; Self</pre></div>
+        <div class="api-method" data-q="quantize"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::quantize(Self, ColorDepth) -&gt; Self</pre><p>Quantize foreground and background colours of a <code>Style</code> to <code>depth</code>.</p></div>
         <div class="api-method" data-q="swap"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::swap(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi16"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::to_ansi16(Self) -&gt; Self</pre></div>
         <div class="api-method" data-q="to_ansi256"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Style::to_ansi256(Self) -&gt; Self</pre></div>
@@ -2437,6 +2449,11 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
     <div class="api-item" data-q="style delta">
       <h4><span class="api-kind fn">fn</span><code>delta</code></h4>
       <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> delta(Style, Style) -&gt; String</pre>
+    </div>
+    <div class="api-item" data-q="style osc8_link">
+      <h4><span class="api-kind fn">fn</span><code>osc8_link</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> osc8_link(String, String) -&gt; String</pre>
+      <p>Wrap <code>text</code> in an OSC 8 clickable terminal hyperlink escape sequence.</p>
     </div>
     <div class="api-item" data-q="style render">
       <h4><span class="api-kind fn">fn</span><code>render</code></h4>
@@ -3057,6 +3074,7 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
         <div class="api-method" data-q="is_empty"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Stylesheet::is_empty(Self) -&gt; Bool</pre></div>
         <div class="api-method" data-q="list"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Stylesheet::list(Self) -&gt; Array[Rule]</pre></div>
         <div class="api-method" data-q="new"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Stylesheet::new() -&gt; Self</pre></div>
+        <div class="api-method" data-q="parse"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Stylesheet::parse(String, vars? : Map[String, String]) -&gt; Self <span class="kw">raise</span> TcssError</pre><p>Parse a declarative <code>.tcss</code> stylesheet text into a typed <code>Stylesheet</code>.</p></div>
         <div class="api-method" data-q="pick"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> Stylesheet::pick(Self, String, Int32, Array[String], Bool, hovered? : Bool, disabled? : Bool) -&gt; Styles</pre></div>
       </div>
     </div>
@@ -3111,6 +3129,15 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
   Middle
   Bottom
 }</pre>
+    </div>
+    <div class="api-item" data-q="design tcsserror">
+      <h4><span class="api-kind error">error</span><code>TcssError</code></h4>
+      <pre class="block"><span class="kw">pub</span>(all) <span class="kw">suberror</span> TcssError {
+  BadSyntax(line~ : Int32, col~ : Int32, msg~ : String)
+  UnknownProperty(line~ : Int32, col~ : Int32, name~ : String)
+  BadValue(line~ : Int32, col~ : Int32, name~ : String, value~ : String)
+}</pre>
+      <p>Declarative <code>.tcss</code> parse error with 1-based line and column location.</p>
     </div>
     <div class="api-item" data-q="design bare">
       <h4><span class="api-kind let">let</span><code>bare</code></h4>
@@ -5429,6 +5456,18 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
   hbar : Bool
 }</pre>
     </div>
+    <div class="api-item" data-q="app viewportmode">
+      <h4><span class="api-kind type">type</span><code>ViewportMode</code></h4>
+      <pre class="block"><span class="kw">pub</span>(all) <span class="kw">enum</span> ViewportMode {
+  Fullscreen
+  Inline(Int32)
+}</pre>
+      <p>Terminal viewport mode: full alternate screen or inline scrolling region.</p>
+      <div class="api-methods">
+        <div class="api-method" data-q="inline_rows"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> ViewportMode::inline_rows(Self, Int32) -&gt; Int32</pre><p>Effective inline row height, clamped to at least 1 row.</p></div>
+        <div class="api-method" data-q="is_inline"><pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> ViewportMode::is_inline(Self) -&gt; Bool</pre><p>Returns true when the viewport stays inline without alternate screen.</p></div>
+      </div>
+    </div>
     <div class="api-item" data-q="app ctrl_c">
       <h4><span class="api-kind let">let</span><code>ctrl_c</code></h4>
       <pre class="block"><span class="kw">pub</span> <span class="kw">let</span> ctrl_c : <span class="fn">@event.</span>Key</pre>
@@ -5455,6 +5494,11 @@ moon fmt &amp;&amp; moon info --target all   <span class="cm"># the diff must st
     <div class="api-item" data-q="app leaf">
       <h4><span class="api-kind fn">fn</span><code>leaf</code></h4>
       <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> leaf(Int32, &amp;<span class="fn">@widget.</span>Widget, box? : <span class="fn">@layout.</span>Box, name? : String, classes? : Array[String], styles? : <span class="fn">@design.</span>Styles) -&gt; Node</pre>
+    </div>
+    <div class="api-item" data-q="app println_above_format">
+      <h4><span class="api-kind fn">fn</span><code>println_above_format</code></h4>
+      <pre class="block"><span class="kw">pub</span> <span class="kw">fn</span> println_above_format(<span class="fn">@strip.</span>Strip) -&gt; String</pre>
+      <p>Queue a persistent history line to be emitted above an inline viewport.</p>
     </div>
     <div class="api-item" data-q="app row">
       <h4><span class="api-kind fn">fn</span><code>row</code></h4>

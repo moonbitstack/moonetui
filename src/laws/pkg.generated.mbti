@@ -4,9 +4,27 @@ package "moonbitstack/moonetui/laws"
 // Values
 pub fn clamp_cell_coord(Int32, Int32) -> Int32
 
+pub fn cursor_scroll_top(Int32, Int32, Int32) -> Int32
+
+pub fn frac_remainder(Int32, Int32) -> Int32
+
+pub fn region_clip_len(Int32, Int32, Int32) -> Int32
+
 pub fn safe_terminal_dim(Int32) -> Int32
 
 pub fn scroll_view_offset(Int32, Int32) -> Int32
+
+pub fn strip_crop_len(Int32, Int32, Int32) -> Int32
+
+pub fn tab_index_clamp(Int32, Int32) -> Int32
+
+pub fn virtual_window_end(Int32, Int32, Int32) -> Int32
+
+pub fn virtual_window_start(Int32, Int32, Int32) -> Int32
+
+pub fn wide_char_fits(Int32, Int32, Int32) -> Bool
+
+pub fn wide_continuation_col(Int32, Int32) -> Int32
 
 pub fn wrap_focus_index(Int32, Int32, Int32) -> Int32
 
